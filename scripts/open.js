@@ -1,5 +1,9 @@
 import { spawn, execFileSync } from 'node:child_process';
-import { executable } from '../src/browser.js';
+import { access } from 'node:fs/promises';
+async function executable(){
+  for(const p of [process.env.CHROME_PATH,'/mnt/c/Program Files/Google/Chrome/Application/chrome.exe','/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/google-chrome','/usr/bin/chromium']){if(p)try{await access(p);return p;}catch{}}
+  throw Error('Chrome not found. Set CHROME_PATH in .env.');
+}
 const url=`http://127.0.0.1:${Number(process.env.PORT)||4317}`;
 try{
   const exe=await executable();let profile;

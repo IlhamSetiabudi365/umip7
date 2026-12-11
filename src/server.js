@@ -11,5 +11,5 @@ const server=http.createServer(createHandler({agent,clients,token,port}));
 const heartbeat=setInterval(()=>{for(const c of clients)c.write(': heartbeat\n\n');},15000);heartbeat.unref();
 server.on('error',e=>{stopHotkey();console.error(`Cannot start UMIP7: ${e.code} on ${host}:${port}. Run from your normal WSL terminal; change PORT in .env if already in use.`);process.exitCode=1;});
 server.listen(port,host,()=>console.log(`UMIP7 control window: http://${host}:${port}\nModel: ${agent.state.ready?'configured':'set LLM_MODEL and provider settings in .env'}\nStop active task: Ctrl+C in this terminal.`));
-async function shutdown(){stopHotkey();agent.stop('Server shutting down.');for(const c of clients)c.end();await agent.browser?.close().catch(()=>{});server.close();setTimeout(()=>process.exit(0),200).unref();}
+async function shutdown(){stopHotkey();agent.stop('Server shutting down.');for(const c of clients)c.end();await agent.device?.close().catch(()=>{});server.close();setTimeout(()=>process.exit(0),200).unref();}
 process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);

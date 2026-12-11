@@ -14,7 +14,7 @@ test('keyless local request omits Authorization and optional JSON-format paramet
 });
 test('OpenRouter uses its endpoint and Bearer key, preserving image input',async t=>{
  let captured;t.mock.method(globalThis,'fetch',async(url,options)=>{captured={url,...options};return {ok:true,json:async()=>({choices:[{message:{content:'{"action":"wait","description":"Observe again","ms":100}'}}]})};});
- const model=new Model(modelConfig({LLM_PROVIDER:'openrouter',LLM_MODEL:'vision',LLM_API_KEY:'router-key'}));await model.next('Search',{image:'test',url:'https://www.google.com',title:'Google',links:[]},[],new AbortController().signal);assert.equal(captured.url,'https://openrouter.ai/api/v1/chat/completions');assert.equal(captured.headers.Authorization,'Bearer router-key');assert.match(JSON.parse(captured.body).messages[1].content[1].image_url.url,/^data:image\/jpeg;base64,/);
+ const model=new Model(modelConfig({LLM_PROVIDER:'openrouter',LLM_MODEL:'vision',LLM_API_KEY:'router-key'}));await model.next('Open settings',{image:'test',mime:'image/png',width:1080,height:2400,app:'com.google.android.apps.nexuslauncher',elements:[{id:1,label:'Settings',x:5,y:5,bounds:[0,0,10,10]}]},[],new AbortController().signal);assert.equal(captured.url,'https://openrouter.ai/api/v1/chat/completions');assert.equal(captured.headers.Authorization,'Bearer router-key');const sent=JSON.parse(captured.body).messages[1].content;assert.match(sent[1].image_url.url,/^data:image\/png;base64,/);const ctx=JSON.parse(sent[0].text);assert.equal(ctx.screen.elements[0].label,'Settings');assert.equal(ctx.screen.elements[0].bounds,undefined);
 });
 
 test('OpenRouter is the default provider',()=>{const c=modelConfig({LLM_MODEL:'vision',OPENROUTER_API_KEY:'key'});assert.equal(c.provider,'openrouter');assert.equal(c.base,'https://openrouter.ai/api/v1');assert.equal(c.ready,true);});
@@ -48,4 +48,9 @@ test('Stop during backoff prevents another provider request',async t=>{
 });
 test('long Retry-After is not shortened to retry too early',async t=>{
  let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return response(429,{error:{code:429}},'60');});await assert.rejects(freeModel().interpret('Search',new AbortController().signal),/60 seconds/);assert.equal(calls,1);
+});
+test('model JSON is accepted bare, fenced, or wrapped in prose',async()=>{
+ const {parseJson}=await import('../src/model.js');
+ for(const t of ['{"a":1}','```json\n{"a":1}\n```','Here you go: {"a":1} done.'])assert.deepEqual(parseJson(t),{a:1});
+ for(const t of ['no json','[1,2]','{"a":'])assert.throws(()=>parseJson(t),/invalid JSON/);
 });
