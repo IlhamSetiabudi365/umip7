@@ -3,17 +3,20 @@
 ## Purpose
 An AI agent that runs on an Android phone and operates its apps (tap, scroll, type) from a text or voice task, with a visible agent pointer, plan confirmation and an always-on Stop. Scope changed on 2026-12-11. The proposal is `knowledge/design/mobile-agent-proposal.md`.
 
-The current code is the **desktop prototype**: a Node agent in WSL that drives a Windows Chrome over CDP to search google.com (see README.md). It is being repurposed. Phase 1 swaps the browser layer for ADB, and phase 2 is a Kotlin Android app with an AccessibilityService.
+Phase 1 is built: a Node agent in WSL controls the Android emulator over ADB (`src/device-adb.js`), using screenshots plus the `uiautomator` element list, with approvals for risky steps and an app allowlist. Phase 2 is a Kotlin Android app with an AccessibilityService. The old Google-search browser agent is at git tag `desktop-prototype`.
 
 ## Stack
 - Node.js 22.9+, ES modules, no npm dependencies
 - Vision LLM through an OpenAI-compatible API (OpenRouter by default), configured in `.env` (`LLM_*`)
-- Planned: Android platform-tools (ADB) in WSL; Kotlin Android app (minSdk 30)
+- Android platform-tools: Windows `adb.exe`, called from WSL. Planned: Kotlin Android app (minSdk 30)
 
 ## Commands
+- `npm run emu`: start the emulator and wait for boot
 - `npm start`: control UI at http://127.0.0.1:4317
 - `npm test`: node test runner
-- `npm run check`, `npm run doctor`, `npm run smoke`
+- `npm run check`: syntax check
+- `npm run doctor`: model, adb and device check
+- `npm run smoke`: one observation saved to `.runtime/phone-smoke.png`; no model call, no taps
 
 ## Current target: Android emulator (set 2026-12-11)
 The agent must work on the emulator first; real phones come later.

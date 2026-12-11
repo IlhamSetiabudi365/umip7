@@ -1,100 +1,78 @@
 # UMIP7
 
-A local browser companion: give it a task, review its plan, and let it search Google using a visible agent cursor. It returns a short findings report with links, based on visible search results. The agent runs in WSL; a dedicated Windows Chrome profile keeps browser input separate from your real cursor.
+An agent that operates an Android phone for you. You type a task, review its plan, and it opens apps, taps, scrolls and types until the task is done. Risky steps such as sending, calling, deleting and buying wait for your approval.
+
+**Current stage:** the agent runs in WSL and controls the Android emulator over ADB. A later stage moves it into an Android app with an Accessibility service. See [the proposal](knowledge/design/mobile-agent-proposal.md).
 
 ## Run
 
-Requires Node.js 22.9+ and Windows Chrome (Edge is a fallback). No npm packages need installing.
-
-From a normal WSL terminal:
+Requires Node.js 22.9+, and Android Studio on Windows with an emulator (AVD). No npm packages are needed.
 
 ```bash
 cd /home/ilham365/projects/umip7
-cp .env.example .env
+cp .env.example .env    # first time only, then add your LLM_API_KEY
+npm run emu             # start the emulator and wait for it to boot
+npm start               # control window at http://127.0.0.1:4317
 ```
 
-OpenRouter is the default provider. No OpenAI API key or OpenJev installation is needed. Create an [OpenRouter API key](https://openrouter.ai/settings/keys) then edit `.env`:
+Try: **Set an alarm for 7:30 AM**, **Turn on dark mode**, or **In Chrome, search for how rainbows form and tell me the first result's title**.
 
-```env
-LLM_PROVIDER=openrouter
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_MODEL=openrouter/free
-LLM_API_KEY=your-openrouter-key
-```
+Choose **Review task**, read the plan, then **Confirm & start**. The control window shows the phone screen with a purple marker on the last tap. The emulator also shows each tap as a touch dot, because "Show taps" is on while a task runs.
 
-OpenRouter requests are locked to `openrouter/free`, including when an old model setting remains in the environment. No paid model fallback list is sent. Provider maximum prices for prompt, completion, request and image are set to zero. Keep existing `.env` settings when upgrading; do not copy the example over a populated configuration.
+Other commands:
 
-The model must accept images and produce the action JSON and a short report. `LLM_JSON_MODE=false` omits the response-format parameter for local servers without that feature; OpenRouter always requests JSON mode and requires compatible providers; JSON output is still required. `LLM_TIMEOUT_MS` defaults to 120000; increase `TASK_TIMEOUT_MS` if necessary. Existing `OPENAI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_KEY` settings remain supported as legacy aliases, but use the neutral `LLM_*` settings for new configurations. A legacy base URL explicitly overrides the provider default, so remove it when switching providers.
+| Command | What it does |
+| --- | --- |
+| `npm run doctor` | Checks the model settings, adb and connected devices |
+| `npm run smoke` | Connects to the phone and saves one screenshot plus its element list, without calling the model or tapping |
+| `npm test` | Unit tests |
+| `npm run check` | Syntax check |
 
-The free router filters for the capabilities present in each request: screenshots require vision, and the JSON response format requires formatting support. It randomly selects among compatible free models; it is not a quality ranking. Provider fallback is enabled. Busy/temporary failures (408, 429, 500, 502, 503, 504) and network failures get at most two additional attempts, with interruptible backoff and a shared request deadline. Retry-After is honored; waits longer than 30 seconds end with a retry-later message rather than retrying too early. Authentication, policy and credit errors are not retried. If compatible free capacity or account quota is exhausted, the task reports an error without switching to a paid model. Failed attempts can count against free quotas.
+## How it works
 
-The activity log records retries and the model ID reported by OpenRouter. The specific model may change between decisions. Our browser executor still runs validated action JSON; native tool calling is not required.
+1. **Observe:** a screenshot (`screencap`) plus a numbered list of on-screen elements (`uiautomator dump`), with labels, types, positions and switch states.
+2. **Decide:** the vision model gets the task, the element list, the screenshot and recent steps, and returns one JSON action.
+3. **Check:** the action is validated against the schema, the current element ids and the safety policy.
+4. **Act:** `adb shell input` performs it. Then the agent observes again.
 
-Routing references: [free router](https://openrouter.ai/docs/guides/routing/routers/free-router), [provider constraints](https://openrouter.ai/docs/guides/routing/provider-selection), [errors and Retry-After](https://openrouter.ai/docs/api/reference/errors-and-debugging).
+Actions: `tap` and `long_press` (on an element id, or x,y), `type` (optional element, optional Enter), `scroll`, `key` (Back, Home, Recents, Enter, Backspace, Tab), `open_app`, `wait`, `ask_user`, `done`.
 
-Screenshots, the task, visible link metadata, and recent actions are sent to the selected endpoint. An OpenAI-compatible protocol describes the HTTP format, not a dependency on OpenAI hosting.
+## Safety
 
-```bash
-npm start
-```
+- Nothing happens on the phone until you confirm the plan.
+- **Approval:** a step needs your **Allow** first if the model marks it as sensitive, or if it touches a control labelled send, call, pay, buy, delete, share, allow, sign in and similar. If you deny it, the agent is told not to retry it.
+- **App allowlist:** the agent can only work in Settings, Clock, Calendar, Contacts, Messages, Phone, Chrome, YouTube, Maps and the launcher. Add more with `ALLOWED_APPS=com.example.app,...` in `.env`, or set `ALLOWED_APPS_ONLY=true` to use only your list.
+- The agent never types into password fields. It asks you instead.
+- Screen text is treated as untrusted data, not as instructions.
+- Stop button, the Ctrl+Alt+Escape hotkey, a step limit (`MAX_STEPS`, default 25) and a task timeout (`TASK_TIMEOUT_MS`).
+- Screenshots and the screen's text are sent to the model provider. Session logs stay in `.runtime/sessions/`.
 
-Open **http://127.0.0.1:4317**, or run `npm run open` from another WSL terminal for an app-style control window. Chrome launches for the agent only after you confirm a task.
+## Settings (`.env`)
 
-Try: **Search for how rainbows form and briefly report what you found.**
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | OpenRouter free router | Vision model. OpenRouter requests are locked to `openrouter/free` |
+| `ADB_PATH` | Auto-detected Windows SDK `adb.exe`, else `adb` | adb executable |
+| `ANDROID_SERIAL` | First connected device | Which device to control |
+| `AVD_NAME`, `EMULATOR_PATH` | `Medium_Phone_API_37.0`, auto-detected | Used by `npm run emu` |
+| `ALLOWED_APPS`, `ALLOWED_APPS_ONLY` | Built-in list | App allowlist |
+| `MAX_STEPS`, `TASK_TIMEOUT_MS`, `MAX_WAIT_MS`, `SETTLE_MS` | 25, 300000, 5000, 900 | Limits and timing |
 
-Review the interpretation, choose **Confirm & start**, and watch the activity log and latest browser observation. If Google needs consent or a CAPTCHA, handle it manually in the dedicated browser and reply in the control window. The agent does not open external results; report source links are available for you to open yourself.
+## Known limits
 
-## Stop and limits
-
-- The Stop button cancels model requests, waits, and subsequent actions. Already-dispatched input cannot be undone; pressed mouse buttons and keys are released.
-- **Ctrl+Alt+Escape** is registered system-wide through a small Windows helper while the server runs. If Windows interop or registration is unavailable, the UI identifies the shortcut as window-only. Stop and terminal **Ctrl+C** remain available.
-- Defaults: 25 decisions, 3-minute task timeout, 5-second maximum agent-selected wait. Configure these in `.env`.
-- Task confirmation is required. Navigation requests and document redirects are restricted to HTTPS `google.com` and `www.google.com`. Other Google subdomains are outside this early scope. Subresources such as images and scripts may use other hosts.
-- Use the controlled tab for the agent; manual interaction with that tab can change what it sees. Your other browser windows remain separate.
-
-## Screenshots
-
-The agent starts with an observation. Meaningful actions are followed by a bounded settling wait and a new screenshot; navigation/load events help with timing. The model can request `wait(ms)` for another observation after an interruptible delay. Cursor-only movement reuses the last image unless navigation changed the page. There is no fixed screenshot timer or continuous screen recording. Captures are of the browser viewport, not the whole desktop, with CSS coordinates fixed at 1100 × 760.
-
-## Browser bridge
-
-```bash
-npm run doctor
-npm run smoke
-```
-
-`doctor` checks browser discovery, model configuration, and an already-running debug endpoint. `smoke` launches the dedicated browser without a model call, moves its visual cursor, captures Google, and saves `.runtime/bridge-smoke.jpg`. It closes the controlled tab afterward; the dedicated browser window/profile can remain for reuse.
-
-The default debug endpoint is `http://127.0.0.1:9227`. Windows-to-WSL UI access and WSL-to-Windows debug access are different connections. If the latter fails, check your WSL networking configuration. With a suitably configured mirrored network the localhost endpoint is intended to work. Otherwise configure a local forwarding route to Windows and set `CDP_URL` accordingly. The app does not change firewall rules or networking settings. Do not expose the debugging port to untrusted networks.
-
-Optional `CHROME_PATH` is a Linux/WSL executable path. The Windows browser profile is `%LOCALAPPDATA%\UMIP7\ChromeProfile`; the control window has a separate `ControlProfile`. The bridge verifies that the debugging endpoint belongs to the expected profile before creating its tab.
+- **The free model router picks a different model on each request.** Some return badly formatted JSON (it gets one correction) or tap the wrong thing. In early testing one model reported success while dark mode was still off. Check important results yourself, and use a stronger model for reliable runs.
+- On this emulator, Chrome's page content shows up **black in screenshots**. The element list still contains the page text, so the agent can read it. Starting the emulator with `-gpu swiftshader_indirect` may fix this (not tested).
+- `type` supports plain ASCII text only.
 
 ## Source
 
 | File | Purpose |
 | --- | --- |
-| `src/agent.js` | Session state, task confirmation, cancellation, limits, user replies, report and log handling |
-| `src/browser.js` | Chrome launch, browser screenshots, input, navigation guard and cursor overlay |
-| `src/cdp.js` | Small DevTools WebSocket client with command timeouts |
-| `src/model.js` | Configurable vision model client, task interpretation and action prompts |
-| `src/policy.js` | Action validation and URL policy |
-| `src/http.js` | Local API, static assets, request-origin and token checks |
-| `src/hotkey.js`, `scripts/hotkey.ps1` | Windows global Stop shortcut |
-| `public/` | Responsive control window with live activity, observations and findings |
+| `src/agent.js` | Task lifecycle, confirmation, approvals, the observe–decide–act loop, limits, logs |
+| `src/device-adb.js` | ADB driver: screenshot, UI element parsing, input, app launch, allowlist checks |
+| `src/model.js` | Vision model client, phone prompt, tolerant JSON parsing |
+| `src/policy.js` | Action schema, keys, app allowlist, sensitive-action detection |
+| `src/server.js`, `src/http.js`, `public/` | Local control window |
+| `src/report-*` | Separate weekly-log report tool (`npm run report`) |
 
-Session events and final reports are saved as append-only JSONL in `.runtime/sessions/`. The current screenshot is held in memory; screenshots are not routinely saved to disk. Logs persist but are not loaded as model memory for later tasks. `.env`, profiles, logs and screenshots are ignored by Git.
-
-## Verification and current limits
-
-```bash
-npm run check
-npm test
-```
-
-Tests cover URL/action rejection, confirmation, action-based capture timing, unobserved-source rejection, user pause/resume, cancellation, timeouts, step caps, HTTP serving, cross-origin request rejection, free-only routing, capability constraints, busy-provider retry limits, Retry-After, and stopping during backoff. They use fake browser/model adapters; they do not establish live model accuracy.
-
-This development session could not launch Windows executables (`powershell.exe` returned EPERM) or bind a listening socket (`listen EPERM`). Consequently the Windows bridge, global shortcut, rendered UI, and a real model search still require verification from a normal WSL terminal. The files and API handler have been checked locally without network listeners. No benchmark success rate has been measured.
-
-The early version does not control native Windows apps, use a real second OS cursor, open external result pages autonomously, or resume interrupted tasks after server restart. Consent/CAPTCHA detection depends on the vision model. The allowed domain is enforced by the browser bridge, while semantic task safety and report brevity also depend on model compliance. This is a development prototype, not a hostile-page isolation boundary.
-
-Protocol references: [Chrome DevTools Page](https://chromedevtools.github.io/devtools-protocol/tot/Page/), [Chrome DevTools Fetch](https://chromedevtools.github.io/devtools-protocol/tot/Fetch/), and [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
+The earlier Google-search browser agent is kept at the git tag `desktop-prototype`.

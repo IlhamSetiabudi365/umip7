@@ -13,6 +13,7 @@
     "doctor": "node --env-file-if-exists=.env scripts/doctor.js",
     "smoke": "node --env-file-if-exists=.env scripts/smoke.js",
     "open": "node --env-file-if-exists=.env scripts/open.js",
-    "report": "node --env-file-if-exists=.env src/report-server.js"
+    "report": "node --env-file-if-exists=.env src/report-server.js",
+    "emu": "node --env-file-if-exists=.env scripts/emu.js"
   }
 }
