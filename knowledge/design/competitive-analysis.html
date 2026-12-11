@@ -1,0 +1,156 @@
+<title>UMIP7 Competitive Ticks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: plain, corporate, made to drop into a proposal
+   IDEA a clean comparison table as it would appear in a printed proposal
+   PICTURE the tick matrix, our column lightly tinted
+   COLOUR white, near-black ink, one sober blue #1f4e9a, light grey rules
+   TYPE system sans throughout
+   LAYOUT title and one-sentence conclusion, matrix, three short findings, rival mechanics table, sources */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#666,#a0a0a0);--rule:light-dark(#e3e3e3,#2e2e2e);--blue:light-dark(#1f4e9a,#7fa8ec);--tint:light-dark(#eef3fb,#1a2333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,36px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;font-weight:700}
+h2{font-size:20px;margin:0 0 12px;font-weight:700}
+p{margin:0 0 12px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+#m{min-width:760px}
+#m th,#m td{text-align:center}
+#m th:first-child,#m td:first-child{text-align:left}
+#m thead th{font-weight:600;font-size:13px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+#m .us{background:var(--tint)}
+#m thead th.us{color:var(--blue)}
+#m tr.g td{font-weight:700;font-size:13px;color:var(--mute);padding-top:16px;background:var(--bg)}
+#m td.v{font-size:16px;line-height:1}
+.yes{color:var(--ink)}
+.us .yes{color:var(--blue)}
+.part,.no{color:var(--mute)}
+#m tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0;font-variant-numeric:tabular-nums}
+.key{font-size:13px;color:var(--mute);margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cols h3{font-size:16px;margin:0 0 6px}
+.cols p{font-size:15px;margin:0}
+.mech th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink)}
+.mech td:first-child{font-weight:600;white-space:nowrap}
+.mech{min-width:640px}
+ol{margin:0;padding-left:20px;max-width:75ch}
+li{margin-bottom:6px}
+details{font-size:14px;margin-top:6px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+details a{color:var(--blue);overflow-wrap:anywhere}
+details li{margin-bottom:3px}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Competitive analysis: AI agents that operate your phone</h1>
+<p>UMIP7 takes natural-language voice commands and carries them out on the phone itself: sending messages, booking rides, ordering food, calling someone, scheduling and more. No phone agent today combines that with a visible agent cursor, any-app control on ordinary Android phones, and a confirm-before-acting design. The closest products, Mika and Sova, are small independent apps. The main barrier is Google Play policy, not technology.</p>
+<p class="meta">Phone-native agents only, compared as of 5 December 2026. The UMIP7 column shows the planned mobile product. Instinct is included as a reference: it's used from the phone, but its agent works on a cloud computer.</p>
+<div class="scroll"><table id="m"></table></div>
+<p class="key">✓ yes &nbsp;·&nbsp; ✗ no. A feature that isn't publicly documented is marked ✗. Competitor details come from vendor announcements, reviews and developer posts.</p>
+</div></section>
+
+<hr>
+<section class="band"><div class="wrap">
+<h2>Key findings</h2>
+<div class="cols">
+<div><h3>Our opening</h3><p>None of the rivals shows a visible cursor. The OS agents (Gemini, Doubao, Honor YOYO) only work on selected handsets or with partner apps. A third-party app with a visible, stoppable cursor can reach any recent Android phone.</p></div>
+<div><h3>Main barrier</h3><p>Google Play prohibits using the Accessibility API to let an app plan and carry out actions on its own. Sova was rejected on this basis. iOS doesn't allow third-party control of other apps at all.</p></div>
+<div><h3>Closest rivals</h3><p>Mika and Sova already control apps on the phone. Both are early-stage, distributed outside Google Play, and light on safety controls.</p></div>
+</div>
+</div></section>
+
+<hr>
+<section class="band"><div class="wrap">
+<h2>How the closest rivals work</h2>
+<div class="scroll"><table class="mech">
+<thead><tr><th></th><th>Mika</th><th>Sova</th><th>UMIP7 (planned)</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>Typed chat</td><td>Voice or text; can be the default assistant</td><td>Natural-language voice commands</td></tr>
+<tr><td>Reads the screen</td><td>Accessibility tree, bundled OCR, optional vision model</td><td>Accessibility tree plus screenshots</td><td>Screenshots plus accessibility tree</td></tr>
+<tr><td>Acts</td><td>Its own Accessibility service</td><td>Accessibility service (taps, scrolls, typing)</td><td>Accessibility service</td></tr>
+<tr><td>Your screen</td><td>Free: it works on a hidden virtual display</td><td>Not documented; appears to use the visible screen</td><td>Visible agent cursor; hidden display as an option</td></tr>
+<tr><td>Setup</td><td>One-time wireless-debugging pairing; Android 12+ (14+ recommended)</td><td>Install the APK and enable accessibility</td><td>To be decided</td></tr>
+<tr><td>Safety</td><td>Asks before payments; logins and secure screens handed to the user</td><td>None documented</td><td>Confirms the plan before every task; instant stop</td></tr>
+<tr><td>Distribution</td><td>APK on GitHub (Apache-2.0)</td><td>APK, Samsung Galaxy Store, Xiaomi GetApps; rejected by Google Play</td><td>To be decided</td></tr>
+</tbody></table></div>
+</div></section>
+
+<hr>
+<section class="band"><div class="wrap">
+<h2>Implications for UMIP7</h2>
+<ol>
+<li><b>Plan distribution first.</b> Expect to ship as a direct APK and through Samsung Galaxy Store or Xiaomi GetApps, as Sova does. Only flag the app as an accessibility tool if helping users with disabilities is genuinely its main purpose.</li>
+<li><b>Target Android 14 and later.</b> Android 14 lets a hidden virtual display keep its own input focus, so the agent can work without interrupting the user.</li>
+<li><b>Make the cursor the product.</b> Show the agent's cursor on screen, or in a small live view when it's working on the hidden display. That makes it visible and stoppable, which is what sets us apart from Mika and Sova.</li>
+<li><b>Reuse the prototype.</b> Task confirmation, the stop control and action validation all carry over from the current desktop build.</li>
+</ol>
+</div></section>
+
+<hr>
+<section class="band"><div class="wrap">
+<h2>Products compared</h2>
+<table><tbody>
+<tr><td><b>Instinct</b></td><td>Invite-only agent you reach by text or call. It works on a cloud computer with your accounts. Reference only.</td></tr>
+<tr><td><b>Gemini on Android</b></td><td>Runs tasks inside apps in a virtual window. In beta on Galaxy S26 and Pixel 10 with ride and food apps.</td></tr>
+<tr><td><b>Siri (iOS 27)</b></td><td>Runs actions that apps expose through App Intents, and only in apps whose developers support it.</td></tr>
+<tr><td><b>Doubao (ByteDance)</b></td><td>Taps through apps using screenshots. Nubia and Honor phones in China; works only in apps that consent.</td></tr>
+<tr><td><b>Honor YOYO</b></td><td>Honor's built-in agent, powered by its MagicAgent model. Honor phones only.</td></tr>
+<tr><td><b>Mika</b></td><td>Open-source Android app (Oct 2026) that works on a hidden screen. Early beta.</td></tr>
+<tr><td><b>Sova</b></td><td>Standalone Android app that controls apps through the Accessibility API. Rejected by Google Play.</td></tr>
+</tbody></table>
+<p class="meta" style="margin-top:12px">Not included because they also run on laptops or need a computer: Muse (Meta), Dots (OpenAI), Mobilerun, Open-AutoGLM.</p>
+<details><summary>Sources</summary><ul>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10964491?hl=en">Google Play: Use of the AccessibilityService API</a> · <a href="https://thehackernews.com/2026/03/android-17-blocks-non-accessibility.html">Android 17 restricts the Accessibility API</a></li>
+<li><a href="https://niteagent.com/blog/mika-on-device-android-agent-that-drives-apps-and-the-web/">Mika v0.1.50 analysis</a> · <a href="https://explainx.ai/blog/mika-open-source-android-ai-agent-hidden-background-screen-apps-mcp-apache-2026">Mika overview</a> · <a href="https://coderefer.com/blog/mika-android-ai-agent-setup">Mika setup</a> · <a href="https://github.com/wangzan101/Mika">Mika on GitHub</a></li>
+<li><a href="https://news.ycombinator.com/item?id=47613614">Sova developers on the Play rejection (HN)</a> · <a href="https://sudonull.com/sova-ai-ai-agent-for-android-without-pc">Sova overview</a></li>
+<li><a href="https://zanexatech.com/on-device-ai-agents-in-2026-what-your-phone-can-actually-do-now/">On-device AI agents in 2026</a> · <a href="https://www.gizchina.com/google-ai/google-turns-android-into-an-ai-agent-gemini-intelligence-announced">Gemini Intelligence</a> · <a href="https://apple.gadgethacks.com/news/siri-ai-app-actions-on-iphone-still-need-developer-support/">Siri app actions</a></li>
+<li><a href="https://reicho.substack.com/p/who-lets-the-phone-act-the-ai-phone">Who lets the phone act?</a> · <a href="https://finance.biggo.com/news/a42704d5-6235-4611-8e39-f440d5e5d542">WAIC 2026: Honor and Doubao</a> · <a href="https://builtin.com/articles/instinct-ai">Instinct explained</a></li>
+</ul></details>
+</div></section>
+
+<script>
+{
+const P=["UMIP7","Instinct","Gemini","Siri","Doubao","Honor YOYO","Mika","Sova"];
+const G=[
+["Phone control",[
+["Taps through apps on the phone","y n y n y y y y"],
+["Visible agent cursor","y n n n n n n n"],
+["User can keep using the phone","y y y y n n y n"],
+["Android","y y y n y y y y"],
+["Works on phones people already own","y y n y n n y y"]]],
+["Control and safety",[
+["Confirms the plan before acting","y n n n n n n n"],
+["Asks before paying","y y y n n n y n"],
+["Limited to allowed apps","y n y y y n n n"]]],
+["Everyday tasks by voice",[
+["Natural-language voice commands","y y y y y y n y"],
+["Sends messages","y y y y y y y y"],
+["Books rides","y n y y y y n y"],
+["Orders food","y n y n y y y y"],
+["Calls someone","y y y y y y n n"],
+["Schedules events","y y y y y y n n"]]]];
+const sym={y:'<span class="yes">✓</span>',n:'<span class="no">✗</span>'};
+const score=P.map(()=>0);let rows="",total=0;
+for(const [g,list] of G){
+ rows+=`<tr class="g"><td colspan="${P.length+1}">${g}</td></tr>`;
+ for(const [f,v] of list){
+  total++;
+  const c=v.split(" ");
+  c.forEach((x,i)=>score[i]+=x=="y"?1:x=="p"?.5:0);
+  rows+=`<tr><td>${f}</td>${c.map((x,i)=>`<td class="v${i?"":" us"}">${sym[x]}</td>`).join("")}</tr>`;
+ }
+}
+const head=`<thead><tr><th>Feature</th>${P.map((n,i)=>`<th class="${i?"":"us"}">${n}${i?"":"<br><small>planned</small>"}</th>`).join("")}</tr></thead>`;
+const foot=`<tfoot><tr><td>Score (out of ${total})</td>${score.map((n,i)=>`<td class="${i?"":"us"}">${n}</td>`).join("")}</tr></tfoot>`;
+document.getElementById("m").innerHTML=head+`<tbody>${rows}</tbody>`+foot;
+}
+</script>

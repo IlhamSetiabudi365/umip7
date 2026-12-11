@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UMIP7 · Weekly report cards</title><link rel="stylesheet" href="/report.css"></head>
+<body><main>
+<header class="top"><div><span class="eyebrow">WORK REVIEW SYSTEM</span><h1>Weekly report cards</h1></div><div class="actions no-print"><button id="print" disabled>Print / Save PDF</button><button id="download" disabled>Download grades CSV</button></div></header>
+<section class="panel no-print">
+<div class="row"><label class="file">Upload weekly log CSV <input id="file" type="file" accept=".csv,text/csv"></label><button id="sample">Use sample data</button><label>Week <select id="week" disabled></select></label><button id="generate" class="primary" disabled>Generate report cards</button></div>
+<p class="hint" id="source">No file loaded. Columns: date, member, join_date, meeting, screenshots, tasks_planned, tasks_completed, status, issues, proof_urls, exception.</p>
+<p class="hint">Grades come from the rubric in <code>src/report-rubric.json</code>. The quality review is queued as a file in <code>.runtime/review-queue/</code>; this app never calls a model API. Ask Claude Code to run the pending review and the cards update here on their own.</p>
+<p id="error" role="alert" hidden></p><ul id="problems" class="hint" hidden></ul>
+</section>
+<section id="review-banner" class="banner no-print" hidden><strong id="review-state"></strong><span id="review-detail"></span></section>
+<section id="cards" class="cards"></section>
+</main><script src="/report.js" type="module"></script></body></html>

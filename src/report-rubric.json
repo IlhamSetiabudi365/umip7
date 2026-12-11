@@ -1,0 +1,22 @@
+{
+  "_note": "Starting values read from the 05 Dec 2026 meeting whiteboard. Handwriting was only partly legible: confirm every number with the team and edit here.",
+  "weights": { "meeting": 15, "screenshots": 20, "tasks": 30, "spread": 15, "reporting": 10, "proof": 10 },
+  "targets": { "meeting": 1, "screenshots": 2, "activeDays": 3, "proofLinks": 2 },
+  "bands": [
+    { "min": 85, "label": "A" },
+    { "min": 70, "label": "B" },
+    { "min": 50, "label": "C" },
+    { "min": 0, "label": "Below minimum" }
+  ],
+  "passMark": 50,
+  "immunityDays": 21,
+  "warnings": {
+    "windowWeeks": 8,
+    "labels": ["1st warning", "2nd warning", "Termination consideration meeting"]
+  },
+  "exceptions": {
+    "notified": { "perMonth": 1, "requiresProof": false },
+    "urgent": { "perMonth": 2, "requiresProof": false },
+    "university": { "perMonth": 99, "requiresProof": true }
+  }
+}
