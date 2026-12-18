@@ -1,0 +1,78 @@
+package dev.umip7.agent
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CoreTest {
+    private val screen = Screen(
+        app = "com.example.notes", appLabel = "Notes", width = 1080, height = 2400,
+        elements = listOf(
+            Element(1, "New note", "Button", clickable = true),
+            Element(2, "Search", "EditText", clickable = true, editable = true),
+            Element(3, "Wi-Fi", "Switch", clickable = true, checked = false),
+            Element(4, "Welcome to Notes", "TextView"),
+            Element(5, "Delete all", "Button", clickable = true),
+        ),
+    )
+    private val apps = listOf("Notes", "Say \"Hi\"", "Back\\slash")
+
+    @Test fun parsesEveryMove() {
+        assertEquals(Action.Tap(1, "open"), Action.parse("""{"reason":"open","action":"tap","element":1}""", screen, apps))
+        assertEquals(Action.Type(2, "milk", true), Action.parse("""{"reason":"","action":"type","element":2,"text":"milk","submit":true}""", screen, apps))
+        assertEquals(Action.Scroll("down"), Action.parse("""{"reason":"","action":"scroll","direction":"down"}""", screen, apps))
+        assertEquals(Action.OpenApp("Notes"), Action.parse("""{"reason":"","action":"open_app","app":"Notes"}""", screen, apps))
+        assertEquals(Action.Done("ok"), Action.parse("""{"reason":"","action":"done","summary":"ok"}""", screen, apps))
+        assertEquals(Action.Back(), Action.parse("""{"reason":"","action":"back"}""", screen, apps))
+    }
+
+    @Test fun rejectsElementsAndAppsThatDoNotExist() {
+        assertThrows(IllegalArgumentException::class.java) { Action.parse("""{"action":"tap","element":99}""", screen, apps) }
+        assertThrows(IllegalArgumentException::class.java) { Action.parse("""{"action":"type","element":1,"text":"x","submit":false}""", screen, apps) }
+        assertThrows(IllegalArgumentException::class.java) { Action.parse("""{"action":"open_app","app":"Nope"}""", screen, apps) }
+    }
+
+    @Test fun grammarListsOnlyRealElementsAndApps() {
+        val g = Grammar.step(screen, apps)
+        assertTrue(g.contains("element ::= \"1\" | \"2\" | \"3\" | \"5\""))  // 4 is plain text, not tappable
+        assertTrue(g.contains("field ::= \"2\""))
+        assertTrue(g.contains("""app ::= "\"Notes\"" | "\"Say \\\"Hi\\\"\"" | "\"Back\\\\slash\"""""))
+        assertTrue(g.startsWith("root ::= "))
+    }
+
+    @Test fun grammarDropsMovesThatCannotApply() {
+        val empty = screen.copy(elements = listOf(Element(1, "Hello", "TextView")))
+        val g = Grammar.step(empty, emptyList())
+        assertFalse(g.contains("tap ::="))
+        assertFalse(g.contains("type ::="))
+        assertFalse(g.contains("open ::="))
+        assertTrue(g.contains("move ::= scroll | back | home | wait | ask | done"))
+    }
+
+    @Test fun promptShowsStateAndHistory() {
+        val text = Prompt.user("do something", apps, listOf(Prompt.Step("Tap \"New note\"", "done")), screen)
+        assertTrue(text.contains("3. Switch \"Wi-Fi\" [off]"))
+        assertTrue(text.contains("2. EditText \"Search\" [text field]"))
+        assertTrue(text.contains("4. TextView \"Welcome to Notes\" [text]"))
+        assertTrue(text.contains("1. Tap \"New note\" -> done"))
+        assertTrue(text.startsWith("Task: do something"))
+    }
+
+    @Test fun promptAndGrammarHaveNoTaskSpecificWords() {
+        val words = Regex("\\b(alarm|timer|clock|dark mode|bluetooth|wifi|wi-fi|contact|message|youtube|chrome|settings)\\b", RegexOption.IGNORE_CASE)
+        assertNull(words.find(Prompt.SYSTEM))
+        assertNull(words.find(Prompt.PLAN_SYSTEM))
+        assertNull(words.find(Grammar.step(screen.copy(elements = emptyList()), emptyList())))
+    }
+
+    @Test fun riskyMovesNeedApproval() {
+        assertNotNull(Policy.approvalReason(Action.Tap(5), screen))
+        assertNull(Policy.approvalReason(Action.Tap(1), screen))
+        assertNull(Policy.approvalReason(Action.Type(2, "milk", false), screen))
+        assertNull(Policy.approvalReason(Action.Scroll("down"), screen))
+    }
+}

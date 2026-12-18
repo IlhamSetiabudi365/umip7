@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UMIP7</string>
+    <string name="service_name">UMIP7 agent</string>
+    <string name="service_description">Lets the UMIP7 agent read the screen and tap, type and scroll for the tasks you give it. It runs on this phone only, offline. Risky steps need your approval, and you can stop it at any time.</string>
+</resources>

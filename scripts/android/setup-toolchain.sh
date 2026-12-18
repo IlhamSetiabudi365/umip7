@@ -63,8 +63,19 @@ if [ ! -x "$UMIP7_TOOLS/gradle/bin/gradle" ]; then
   rm -rf "$DL/gradle-tmp"
 fi
 
+# 6. llama.cpp source, compiled into the app by the NDK (android/app/src/main/cpp/CMakeLists.txt)
+LLAMA_TAG='b13435'
+LLAMA_SHA256='e92b04d3a92f10f6728884f21d8787a417344e7d4b7874796e338f9de57bc0c7'
+if [ "$(cat "$UMIP7_TOOLS/llama-src/.tag" 2>/dev/null)" != "$LLAMA_TAG" ]; then
+  fetch "https://github.com/ggml-org/llama.cpp/archive/refs/tags/$LLAMA_TAG.tar.gz" "$DL/llama-$LLAMA_TAG.tar.gz" sha256 "$LLAMA_SHA256"
+  rm -rf "$UMIP7_TOOLS/llama-src" && mkdir -p "$UMIP7_TOOLS/llama-src"
+  tar -xzf "$DL/llama-$LLAMA_TAG.tar.gz" -C "$UMIP7_TOOLS/llama-src" --strip-components 1
+  echo "$LLAMA_TAG" > "$UMIP7_TOOLS/llama-src/.tag"
+fi
+
 echo
 java -version 2>&1 | head -1
+echo "llama.cpp $(cat "$UMIP7_TOOLS/llama-src/.tag")"
 android --sdk="$ANDROID_HOME" sdk list
 gradle --version 2>/dev/null | grep -E '^Gradle' || true
 echo "Toolchain ready in $UMIP7_TOOLS"
