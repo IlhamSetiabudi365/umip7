@@ -55,6 +55,15 @@ class MainActivity : Activity() {
     private lateinit var logView: TextView
 
     private val modelDir get() = File(filesDir, "models")
+    private var pendingModel: String? = null
+    private val debuggable get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /** Debug builds only: adb can pre-fill the task box and pre-select a model file. Nothing runs without the user. */
+    private fun applyDebugExtras(intent: Intent?) {
+        if (!debuggable || intent == null) return
+        intent.getStringExtra("task")?.let { task.setText(it) }
+        intent.getStringExtra("model")?.let { pendingModel = it }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,13 +97,12 @@ class MainActivity : Activity() {
         root.addView(ScrollView(this).apply { addView(logView) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
 
-        // Debug builds only: the task box can be pre-filled from adb (it never runs without the user's confirmation).
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) intent?.getStringExtra("task")?.let { task.setText(it) }
+        applyDebugExtras(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) intent.getStringExtra("task")?.let { task.setText(it) }
+        applyDebugExtras(intent)
     }
 
     override fun onResume() {
@@ -103,7 +111,9 @@ class MainActivity : Activity() {
         val files = modelDir.listFiles { f -> f.name.endsWith(".gguf") }?.map { it.name }?.sorted().orEmpty()
         models.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, files)
         val current = Controller.engine?.modelFile?.name
-        if (current != null) models.setSelection(files.indexOf(current).coerceAtLeast(0))
+        val wanted = pendingModel ?: current
+        if (wanted != null) models.setSelection(files.indexOf(wanted).coerceAtLeast(0))
+        pendingModel = null
         refresh()
     }
 

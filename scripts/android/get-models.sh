@@ -23,4 +23,12 @@ get() { # name url sha256
 [[ $want == qwen || $want == all ]] && get Qwen3.5-0.8B-Q4_K_M.gguf \
   https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf \
   bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517
+# LFM2.5-1.2B-Instruct, LFM Open License v1.0 (check its terms before commercial use).
+[[ $want == lfm || $want == all ]] && get LFM2.5-1.2B-Instruct-Q4_K_M.gguf \
+  https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_K_M.gguf \
+  b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5
+# MiniCPM5-1B, Apache-2.0.
+[[ $want == minicpm || $want == all ]] && get MiniCPM5-1B-Q4_K_M.gguf \
+  https://huggingface.co/openbmb/MiniCPM5-1B-GGUF/resolve/main/MiniCPM5-1B-Q4_K_M.gguf \
+  81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa
 echo "Models are in $(pwd)/models"

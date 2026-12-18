@@ -32,14 +32,21 @@ class Agent(
         service.settle()
         var screen = service.readScreen(apps)
         var invalid = 0
+        var rejectedDone = 0
+        var justRejected = false
+        // Elements whose tap changed nothing twice on this screen. Cleared when the screen changes.
+        val noEffect = mutableMapOf<Int, Int>()
         for (step in 1..Policy.MAX_STEPS) {
             currentCoroutineContext().ensureActive()
             if (SystemClock.uptimeMillis() - started > Policy.MAX_MILLIS) return Outcome(false, "Time limit reached.", step - 1)
             ui.status("Step $step: thinking…")
             val t0 = SystemClock.uptimeMillis()
             val output = withContext(Dispatchers.Default) {
-                engine.generate(Prompt.SYSTEM, Prompt.user(task, apps.names, history, screen), Grammar.step(screen, apps.names), 220)
+                val blocked = noEffect.filterValues { it >= 2 }.keys
+                engine.generate(Prompt.SYSTEM, Prompt.user(task, apps.names, history, screen),
+                    Grammar.step(screen, apps.names, allowDone = !justRejected, excluded = blocked), 220)
             }
+            justRejected = false
             val stats = engine.lastStats()
             val action = try {
                 Action.parse(output, screen, apps.names)
@@ -50,14 +57,22 @@ class Agent(
                 if (++invalid >= 3) return Outcome(false, "The model gave 3 invalid answers.", step)
                 continue
             }
+            val seen = screen
             val description = action.describe(screen)
             log("Step $step: $description" + if (action.reason.isNotEmpty()) "  — ${action.reason}" else "")
             ui.status("Step $step: $description")
 
             val result: String = when (action) {
                 is Action.Done -> {
-                    runLog.step(step, screen, output, action, null, "done", stats, SystemClock.uptimeMillis() - t0)
-                    return Outcome(true, action.summary, step)
+                    // Small models often stop too early. Check against the screen; after 2 rejections, accept.
+                    if (rejectedDone < 2 && !confirmDone(task, history, screen)) {
+                        rejectedDone++
+                        justRejected = true
+                        "rejected: the current screen does not show the task is complete; keep working"
+                    } else {
+                        runLog.step(step, seen, output, action, null, "done", stats, SystemClock.uptimeMillis() - t0)
+                        return Outcome(true, action.summary, step)
+                    }
                 }
                 is Action.AskUser -> {
                     val answer = ui.ask(action.question)
@@ -71,17 +86,33 @@ class Agent(
                         val before = signature(screen)
                         val r = service.perform(action, screen, apps)
                         screen = service.readScreen(apps)
-                        if (r == "done" && signature(screen) == before) "done, but the screen did not change" else r
+                        val unchanged = r == "done" && signature(screen) == before
+                        val target = (action as? Action.Tap)?.element ?: (action as? Action.LongPress)?.element
+                        if (!unchanged) noEffect.clear() else if (target != null) noEffect.merge(target, 1, Int::plus)
+                        if (unchanged) "done, but the screen did not change" else r
                     }
                 }
             }
             if (action is Action.AskUser) screen = service.readScreen(apps)
-            runLog.step(step, screen, output, action, null, result, stats, SystemClock.uptimeMillis() - t0)
+            runLog.step(step, seen, output, action, null, result, stats, SystemClock.uptimeMillis() - t0)
             history += Prompt.Step(description, result)
             log("   → $result")
+            // When a move brings up a different app, check whether the task is already complete.
+            if (screen.app != seen.app && action !is Action.Done && confirmDone(task, history, screen)) {
+                runLog.step(step, screen, "", null, null, "check: complete", "{}", 0)
+                return Outcome(true, "The screen shows the task is complete: ${screen.appLabel} is open.", step)
+            }
         }
         return Outcome(false, "Step limit reached (${Policy.MAX_STEPS}).", Policy.MAX_STEPS)
     }
+
+    /** A separate yes/no question: does the current screen show the task is complete? */
+    private suspend fun confirmDone(task: String, history: List<Prompt.Step>, screen: Screen): Boolean =
+        withContext(Dispatchers.Default) {
+            val answer = engine.generate(Prompt.CHECK_SYSTEM, Prompt.check(task, history, screen), Grammar.YES_NO, 2)
+            log("   check: is the task complete? $answer")
+            answer.trim() == "yes"
+        }
 
     private fun signature(s: Screen) = s.app + "|" + s.elements.joinToString("|") { "${it.label}:${it.checked}:${it.selected}" }
 }

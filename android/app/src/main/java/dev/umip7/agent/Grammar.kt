@@ -6,21 +6,20 @@ package dev.umip7.agent
  * It never looks at the task, so it cannot steer the model towards any particular task.
  */
 object Grammar {
-    const val MAX_REASON = 100
     const val MAX_TEXT = 120
 
-    fun step(screen: Screen, apps: Collection<String>): String {
-        val ids = screen.elements.filter { it.actionable }.map { it.id }
+    fun step(screen: Screen, apps: Collection<String>, allowDone: Boolean = true, excluded: Set<Int> = emptySet()): String {
+        val ids = screen.elements.filter { it.actionable && it.id !in excluded }.map { it.id }
         val fields = screen.elements.filter { it.editable && it.enabled }.map { it.id }
         val moves = buildList {
             if (ids.isNotEmpty()) { add("tap"); add("longpress") }
             if (fields.isNotEmpty()) add("type")
             addAll(listOf("scroll", "back", "home"))
             if (apps.isNotEmpty()) add("open")
-            addAll(listOf("wait", "ask", "done"))
+            addAll(listOf("wait", "ask")); if (allowDone) add("done")
         }
         return buildString {
-            appendLine("root ::= \"{\" ws \"\\\"reason\\\":\" ws reason \",\" ws move ws \"}\"")
+            appendLine("root ::= \"{\" ws move ws \"}\"")
             appendLine("move ::= ${moves.joinToString(" | ")}")
             if (ids.isNotEmpty()) {
                 appendLine("tap ::= ${key("action")} \"\\\"tap\\\",\" ws ${key("element")} element")
@@ -41,12 +40,14 @@ object Grammar {
             appendLine("wait ::= ${key("action")} \"\\\"wait\\\"\"")
             appendLine("ask ::= ${key("action")} \"\\\"ask_user\\\",\" ws ${key("question")} text")
             appendLine("done ::= ${key("action")} \"\\\"done\\\",\" ws ${key("summary")} text")
-            appendLine("reason ::= \"\\\"\" char{0,$MAX_REASON} \"\\\"\"")
             appendLine("text ::= \"\\\"\" char{1,$MAX_TEXT} \"\\\"\"")
             appendLine(CHAR)
             appendLine("ws ::= \" \"?")
         }
     }
+
+    /** Grammar for the yes/no check that runs when the model says the task is done. */
+    const val YES_NO = "root ::= \"yes\" | \"no\""
 
     /** Grammar for the one-sentence plan shown to the user before anything runs. */
     fun plan(): String = buildString {

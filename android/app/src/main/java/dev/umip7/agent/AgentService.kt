@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -68,7 +69,11 @@ class AgentService : AccessibilityService(), AgentUi {
 
     /** Reads the active app's window into a numbered list. Our own app is never the screen being read. */
     fun readScreen(apps: Apps): Screen {
-        val root = rootInActiveWindow
+        // rootInActiveWindow can be null for a moment after a switch; fall back to the app windows on screen.
+        val root = rootInActiveWindow?.takeIf { it.packageName?.toString() != packageName }
+            ?: windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+                .sortedByDescending { it.isActive }
+                .firstNotNullOfOrNull { w -> w.root?.takeIf { it.packageName?.toString() != packageName } }
         val pkg = root?.packageName?.toString() ?: "unknown"
         val metrics = resources.displayMetrics
         val elements = mutableListOf<Element>()
