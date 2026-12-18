@@ -1,10 +1,12 @@
 // Starts the Android emulator (Windows SDK from WSL, or Linux SDK) and waits until it has booted.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { AdbDevice } from '../src/device-adb.js';
 const avd=process.env.AVD_NAME||'Medium_Phone_API_37.0';
 function emulatorPath(){
   if(process.env.EMULATOR_PATH)return process.env.EMULATOR_PATH;
+  if(process.platform==='win32'&&process.env.LOCALAPPDATA){const p=join(process.env.LOCALAPPDATA,'Android','Sdk','emulator','emulator.exe');if(existsSync(p))return p;}
   try{for(const u of readdirSync('/mnt/c/Users')){const p=`/mnt/c/Users/${u}/AppData/Local/Android/Sdk/emulator/emulator.exe`;if(existsSync(p))return p;}}catch{}
   return 'emulator';
 }

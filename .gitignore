@@ -1,3 +1,15 @@
 .env
 .runtime/
 node_modules/
+
+# Downloaded models and programs (npm run local:setup)
+models/*
+!models/README.md
+tools/*
+!tools/README.md
+
+# Editor files
+.idea/
+.vscode/
+*.iml
+local.properties

@@ -7,5 +7,7 @@ export function modelConfig(env=process.env){
   const name=provider==='openrouter'?FREE_ROUTER:(env.LLM_MODEL||env.OPENAI_MODEL||'');
   const jsonMode=provider==='openrouter'||env.LLM_JSON_MODE!=='false';
   const timeout=Math.max(1000,Number(env.LLM_TIMEOUT_MS)||120000);
-  return {provider,base,key,name,jsonMode,timeout,ready:Boolean(name&&(provider!=='openrouter'&&provider!=='openai'||key))};
+  // "small": short text-only prompt for a small model on the device. "full": screenshot plus the long prompt.
+  const profile=env.LLM_PROFILE==='small'&&provider!=='openrouter'?'small':'full';
+  return {provider,base,key,name,jsonMode,timeout,profile,ready:Boolean(name&&(provider!=='openrouter'&&provider!=='openai'||key))};
 }

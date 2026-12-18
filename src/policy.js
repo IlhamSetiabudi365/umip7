@@ -25,8 +25,15 @@ export class PolicyBlock extends Error { constructor(message) { super(message); 
 const PACKAGE = /^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/;
 const fields = {
   tap: ['element', 'x', 'y'], long_press: ['element', 'x', 'y'], type: ['text', 'element', 'submit'], scroll: ['direction', 'element'],
-  key: ['key'], open_app: ['package'], wait: ['ms'], ask_user: ['question'], done: ['summary'],
+  key: ['key'], open_app: ['package'], wait: ['ms'], set_alarm: ['time'], set_timer: ['seconds'], ask_user: ['question'], done: ['summary'],
 };
+
+// "8:00 AM" -> {hour: 8, minute: 0} on the 24-hour clock Android expects.
+export function parseClock(time) {
+  const m = typeof time === 'string' && time.match(/^(1[0-2]|[1-9]):([0-5]\d) (AM|PM)$/);
+  if (!m) throw Error('Invalid alarm time. Use a time like 8:00 AM.');
+  return { hour: Number(m[1]) % 12 + (m[3] === 'PM' ? 12 : 0), minute: Number(m[2]) };
+}
 
 // ctx (optional): {width, height, elementIds:Set} of the current screen, to bound coordinates and element ids.
 export function validate(a, ctx = {}) {
@@ -55,6 +62,8 @@ export function validate(a, ctx = {}) {
   if (a.action === 'scroll' && !['up', 'down', 'left', 'right'].includes(a.direction)) throw Error('scroll direction must be up, down, left or right.');
   if (a.action === 'key' && !Object.hasOwn(KEYCODES, a.key)) throw Error(`Unsupported key. Use one of: ${Object.keys(KEYCODES).join(', ')}.`);
   if (a.action === 'open_app' && (typeof a.package !== 'string' || a.package.length > 150 || !PACKAGE.test(a.package))) throw Error('open_app requires a valid package name.');
+  if (a.action === 'set_alarm') parseClock(a.time);
+  if (a.action === 'set_timer' && (!Number.isInteger(a.seconds) || a.seconds < 1 || a.seconds > 86400)) throw Error('Timer must be 1 second to 24 hours.');
   if (a.action === 'wait' && (!Number.isInteger(a.ms) || a.ms < 0 || a.ms > MAX_WAIT)) throw Error(`Wait must be 0–${MAX_WAIT} ms.`);
   if (a.action === 'ask_user' && (typeof a.question !== 'string' || !a.question.trim() || a.question.length > 1000)) throw Error('Invalid question.');
   if (a.action === 'done' && (typeof a.summary !== 'string' || !a.summary.trim() || a.summary.length > 2000)) throw Error('Invalid summary.');
