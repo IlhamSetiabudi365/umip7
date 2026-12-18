@@ -2,14 +2,20 @@
 // Works with the Windows SDK's adb.exe from WSL, or a Linux adb on PATH.
 import { execFile } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { KEYCODES, PolicyBlock, isSensitiveTarget } from './policy.js';
+import { KEYCODES, PolicyBlock, isSensitiveTarget, parseClock } from './policy.js';
 
+const CLOCK = 'com.google.android.deskclock';
 const MAX_ELEMENTS = 90;
 const SETTLE_MS = Math.max(0, Number(process.env.SETTLE_MS) || 900);
 
 export function findAdb(env = process.env) {
   if (env.ADB_PATH) return env.ADB_PATH;
+  if (process.platform === 'win32' && env.LOCALAPPDATA) {
+    const p = join(env.LOCALAPPDATA, 'Android', 'Sdk', 'platform-tools', 'adb.exe');
+    if (existsSync(p)) return p;
+  }
   try {
     for (const user of readdirSync('/mnt/c/Users')) {
       const p = `/mnt/c/Users/${user}/AppData/Local/Android/Sdk/platform-tools/adb.exe`;
@@ -113,6 +119,17 @@ export class AdbDevice {
   }
 
   async observe(signal) {
+    // Android may show "App isn't responding" while a model uses the same CPU. Choose Wait and look again.
+    for (let i = 0; i < 3; i++) {
+      const view = await this.capture(signal);
+      const wait = view.app === 'android' && view.elements.some(e => /isn.t responding/i.test(e.label)) && view.elements.find(e => e.clickable && e.label === 'Wait');
+      if (!wait) break;
+      await this.shell(`input tap ${wait.x} ${wait.y}`, { signal }); await delay(3000, undefined, { signal });
+    }
+    return this.last;
+  }
+
+  async capture(signal) {
     signal?.throwIfAborted();
     const [png, dump] = await Promise.all([
       this.run(['exec-out', 'screencap', '-p'], { signal, binary: true }),
@@ -168,12 +185,37 @@ export class AdbDevice {
       if (this.allowedApps && !this.allowedApps.has(a.package)) throw new PolicyBlock(`${a.package} is not on the app allowlist.`);
       const out = await this.shell(`monkey -p ${shQuote(a.package)} -c android.intent.category.LAUNCHER 1`, { signal });
       if (/No activities found|monkey aborted|Error/i.test(out)) throw new PolicyBlock(`Cannot open ${a.package}: it is not installed or has no launcher screen.`);
+    } else if (a.action === 'set_alarm' || a.action === 'set_timer') {
+      await this.clockIntent(a, signal);
     } else if (a.action === 'wait') {
       await delay(a.ms, undefined, { signal });
     }
     signal.throwIfAborted();
     if (a.action !== 'wait') await delay(a.action === 'open_app' ? SETTLE_MS * 2 : SETTLE_MS, undefined, { signal });
     return point;
+  }
+
+  // Alarms and timers go through Android's documented Clock intents instead of the on-screen dial.
+  async clockIntent(a, signal) {
+    if (this.allowedApps && !this.allowedApps.has(CLOCK)) throw new PolicyBlock('The Clock app is not on the app allowlist.');
+    const extra = 'android.intent.extra.alarm';
+    let set, show;
+    if (a.action === 'set_alarm') {
+      const { hour, minute } = parseClock(a.time);
+      set = `SET_ALARM --ei ${extra}.HOUR ${hour} --ei ${extra}.MINUTES ${minute}`; show = 'SHOW_ALARMS';
+    } else { set = `SET_TIMER --ei ${extra}.LENGTH ${a.seconds}`; show = 'SHOW_TIMERS'; }
+    const out = await this.shell(`am start -W -p ${CLOCK} -a android.intent.action.${set} --ez ${extra}.SKIP_UI true`, { signal, timeout: 30000 });
+    if (!/Status: ok/.test(out)) throw new PolicyBlock(`Android did not accept the ${a.action === 'set_alarm' ? 'alarm' : 'timer'}.`);
+    // Android must really hold the new alarm or timer before the agent may report success.
+    const expected = a.action === 'set_alarm' ? new RegExp(`triggerTime=\\S+ ${String(parseClock(a.time).hour).padStart(2, '0')}:${String(parseClock(a.time).minute).padStart(2, '0')}:00`) : /TIMER/i;
+    let found = false;
+    for (let i = 0; i < 10 && !found; i++) {
+      const pending = (await this.shell('dumpsys alarm', { signal })).split(/(?=\b(?:RTC|ELAPSED)(?:_WAKEUP)? #\d+)/).filter(b => b.split('\n')[0].includes(CLOCK));
+      found = pending.some(b => expected.test(b));
+      if (!found) await delay(500, undefined, { signal });
+    }
+    if (!found) throw new PolicyBlock(`Android did not confirm the ${a.action === 'set_alarm' ? 'alarm' : 'timer'}.`);
+    await this.shell(`am start -W -p ${CLOCK} -a android.intent.action.${show}`, { signal, timeout: 30000 });
   }
 
   // Label of what an action would touch, used to decide whether the user must approve it.

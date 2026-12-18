@@ -49,6 +49,15 @@ test('Stop during backoff prevents another provider request',async t=>{
 test('long Retry-After is not shortened to retry too early',async t=>{
  let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return response(429,{error:{code:429}},'60');});await assert.rejects(freeModel().interpret('Search',new AbortController().signal),/60 seconds/);assert.equal(calls,1);
 });
+test('small profile: the confirmed plan is the action that runs, and the next part starts from Home',async t=>{
+ const bodies=[];t.mock.method(globalThis,'fetch',async(url,options)=>{bodies.push(JSON.parse(options.body));return response(200,{choices:[{message:{content:'{"action":"set_alarm","time":"7:00 AM"}'}}]});});
+ const model=new Model(modelConfig({LLM_PROVIDER:'local',LLM_MODEL:'m',LLM_PROFILE:'small'})),signal=new AbortController().signal,task='Set an alarm for 7 AM and turn on dark mode';
+ const screen={image:'secret-pixels',app:'com.google.android.deskclock',elements:[]};
+ assert.equal(await model.interpret(task,signal),'Set an alarm for 7:00 AM.');const first=await model.next(task,screen,[],signal);assert.equal(first.time,'7:00 AM');assert.equal(bodies.length,1);
+ assert.equal(bodies[0].response_format.type,'json_schema');assert.ok(!JSON.stringify(bodies).includes('secret-pixels'));
+ const second=await model.next(task,screen,[{action:first,result:'executed'}],signal);assert.equal(second.key,'Home');
+ const alone=await model.next('Set an alarm for 7 AM',screen,[{action:first,result:'executed'}],signal);assert.equal(alone.action,'done');assert.equal(bodies.length,1);
+});
 test('model JSON is accepted bare, fenced, or wrapped in prose',async()=>{
  const {parseJson}=await import('../src/model.js');
  for(const t of ['{"a":1}','```json\n{"a":1}\n```','Here you go: {"a":1} done.'])assert.deepEqual(parseJson(t),{a:1});
