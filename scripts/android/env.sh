@@ -6,6 +6,8 @@ export JAVA_HOME="$UMIP7_TOOLS/jdk"
 export ANDROID_HOME="$UMIP7_TOOLS/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export GRADLE_USER_HOME="$UMIP7_TOOLS/gradle-home"
+# Android tools (android CLI, Gradle's debug keystore) keep their settings here, not in ~/.android.
+export ANDROID_USER_HOME="$UMIP7_TOOLS/android-user-home"
 # The emulator runs on Windows, so use the Windows adb.exe to talk to it.
 export WIN_SDK="${WIN_SDK:-/mnt/c/Users/Ilham365/AppData/Local/Android/Sdk}"
 export ADB="${ADB:-$WIN_SDK/platform-tools/adb.exe}"

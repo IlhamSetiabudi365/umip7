@@ -13,7 +13,7 @@ Old code, frozen and not used by the new app:
 - Kotlin Android app, minSdk 30, x86_64 + arm64, with no INTERNET permission. It uses an AccessibilityService (eyes and hands) and an overlay (pointer and Stop).
 - llama.cpp compiled in with the NDK, called through JNI. The GGUF model file sits in the app's storage.
 - Candidate models: Qwen3.5-0.8B, LFM2.5-1.2B-Instruct, MiniCPM5-1B (Q4_K_M).
-- Linux toolchain inside `tools/` (git-ignored): JDK, Android SDK, NDK, CMake. Gradle home is `tools/gradle-home`.
+- Linux toolchain inside `tools/` (git-ignored): JDK, Android SDK, NDK, CMake. Gradle home is `tools/gradle-home`, and Android settings live in `tools/android-user-home` (`ANDROID_USER_HOME`), never `~/.android`. Manage SDK packages with Google's Android CLI (`android sdk install/list`). `sdkmanager` is deprecated.
 - Windows `adb.exe` drives the emulator from WSL.
 
 ## Commands

@@ -15,7 +15,8 @@ CMDLINE_URL='https://dl.google.com/android/repository/commandlinetools-linux-170
 CMDLINE_SHA1='004febf4fc1c08a429c3a8bb9811ce5b48c69652'   # from Google's repository2-3.xml
 GRADLE_VERSION='9.9.4'
 GRADLE_SHA256='b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b'
-SDK_PACKAGES=('platform-tools' 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;4.1.2')
+# Installed with Google's Android CLI ('android sdk', the replacement for the deprecated sdkmanager).
+SDK_PACKAGES=('cmdline-tools/latest' 'platform-tools' 'platforms/android-37.0' 'build-tools/36.0.0' 'ndk/28.2.13676358' 'cmake/4.1.2')
 
 fetch() { # url file algorithm checksum
   local url=$1 file=$2 algo=$3 sum=$4
@@ -32,8 +33,9 @@ if [ ! -x "$JAVA_HOME/bin/java" ]; then
   mkdir -p "$JAVA_HOME" && tar -xzf "$DL/jdk17.tar.gz" -C "$JAVA_HOME" --strip-components 1
 fi
 
-# 2. Android command-line tools (sdkmanager)
-if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+# 2. Android command-line tools (they include the Android CLI, `android`)
+mkdir -p "$ANDROID_USER_HOME"
+if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
   fetch "$CMDLINE_URL" "$DL/cmdline-tools.zip" sha1 "$CMDLINE_SHA1"
   rm -rf "$DL/cmdline-tmp" && mkdir -p "$DL/cmdline-tmp" "$ANDROID_HOME/cmdline-tools"
   python3 -I -c 'import sys,zipfile;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$DL/cmdline-tools.zip" "$DL/cmdline-tmp"
@@ -48,8 +50,8 @@ if [ ! -d "$ANDROID_HOME/licenses" ]; then
   cp -r "$WIN_SDK/licenses" "$ANDROID_HOME/licenses"
 fi
 
-# 4. SDK packages (sdkmanager checks their checksums itself)
-sdkmanager --install "${SDK_PACKAGES[@]}" | grep -vE '^\[=*' || true
+# 4. SDK packages (the Android CLI checks their checksums itself)
+android --sdk="$ANDROID_HOME" sdk install "${SDK_PACKAGES[@]}"
 
 # 5. Gradle (only to create the project's Gradle wrapper; builds then use ./gradlew)
 if [ ! -x "$UMIP7_TOOLS/gradle/bin/gradle" ]; then
@@ -63,6 +65,6 @@ fi
 
 echo
 java -version 2>&1 | head -1
-sdkmanager --list_installed 2>/dev/null | grep -E '^\s+(platform|build-tools|ndk|cmake)' || true
+android --sdk="$ANDROID_HOME" sdk list
 gradle --version 2>/dev/null | grep -E '^Gradle' || true
 echo "Toolchain ready in $UMIP7_TOOLS"
