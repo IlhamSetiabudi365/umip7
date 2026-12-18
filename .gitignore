@@ -1,3 +1,16 @@
 .env
 .runtime/
 node_modules/
+
+# Toolchain and model files (scripts/android/setup-toolchain.sh)
+tools/
+models/
+
+# Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties
+*.apk
+.idea/

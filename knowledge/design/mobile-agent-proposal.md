@@ -1,6 +1,6 @@
 # UMIP7 Mobile Agent: Proposal
 
-*Status: draft for decision. Written 2026-12-11. Replaces the Google-search desktop agent as the project's goal.*
+*Status: **superseded** on 2026-12-18 by [on-device-agent.md](on-device-agent.md): the agent now runs fully on the phone, offline, with a small edge model. Kept for history. Written 2026-12-11.*
 
 ## 1. New goal
 
