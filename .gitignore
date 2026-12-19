@@ -15,3 +15,4 @@ android/local.properties
 *.apk
 .idea/
 __pycache__/
+deliverables/*/src/*.html
