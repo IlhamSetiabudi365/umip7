@@ -86,3 +86,30 @@ A full re-run takes hours, so only a small sample was run. It includes 2 hidden-
 - **A yes/no answer straight away is close to a coin flip for 1B models.** Letting a thinking model reason first fixed it for MiniCPM5.
 - **Emulator quick-boot can wipe results.** Starting the AVD normally loaded an 8 December quick-boot snapshot, which reverted the phone's storage, and with it the installed app, the models and all round 1 run logs on the phone. Start it with `-no-snapshot-load`, and pull the run logs off the phone after each benchmark.
 - **The agent tapped "Turn off airplane mode" without asking.** Settings changes are on the approval list in CLAUDE.md, but the risky-word policy doesn't catch that button. This is still open.
+
+## Round 2: 3 tasks × 3 models × 1 run (19 December 2026, 10:58–11:21)
+
+**Setup**
+- **Agent:** commit `eb7ea95`, with all the fixes above, a 15-step limit and the per-model done-check (MiniCPM5 thinks first, the others answer Goal / Now / Answer).
+- **Harness:** commit `086ec89`.
+- **Before the run:** the 3 pass checks were proven on the phone, each failing before and passing with the result set by hand. Every failure below was checked in its step log; all are model mistakes.
+- **No fine-tuning.** Raw rows are in `benchmark-round2.csv`.
+
+| Model | L1-1 Open the Settings app | L2-1 Turn on dark theme | L3-2 Alarm for 6:45 AM | App RAM | s / step |
+|---|---|---|---|---|---|
+| Qwen3.5-0.8B | ✓ **1 step, 16 s** | ✗ done too early (1 step) | ✗ done too early (6 steps) | ~0.93 GB | 14–18 |
+| LFM2.5-1.2B-Instruct | ✗ done too early (7 steps) | ✗ done too early (2 steps) | ✗ loop (15 steps) | ~1.37 GB | 6–11 |
+| MiniCPM5-1B | ✗ loop (15 steps) | ✗ loop (15 steps) | ✗ loop (15 steps) | ~1.22 GB | 8–14 |
+
+**What happened**
+- **Qwen, L1-1:** open_app Settings, then the check said yes. A clean pass.
+- **Qwen, L2-1 and L3-2:** it pulled down the notification shade or opened Clock, then the Goal/Now check said "yes" on the wrong screen.
+- **LFM, L1-1:** it opened Settings at step 2, but the check said "no" there. It then wandered into Files, and the check said "yes".
+- **LFM, L2-1:** it opened an unrelated app, and the check said "yes, dark theme applied".
+- **MiniCPM:** it opened Settings at step 1 of L1-1, but its thinking check said "no" every time. On L2-1 and L3-2 it never found the right app; it long-pressed in the notification shade, or tapped around the Google app.
+
+**Reading it**
+- **Only 1 of 9 passed.** Round 2 can't separate the models statistically; each task ran once.
+- **The done-check decides most outcomes.** After an app switch, a wrong "yes" ends the run on the wrong screen (Qwen, LFM). A wrong "no" sends a model away from a finished task (LFM and MiniCPM on L1-1).
+- **Choosing the route for level 2 and 3** (open Settings / Clock first) is weak in all 3 models: they use scroll, the shade, or the Google app instead of open_app.
+- **Speed:** Qwen is the slowest per step on the emulator even though it's the smallest. Its prompts are never reused (hybrid model, full re-read every step).
