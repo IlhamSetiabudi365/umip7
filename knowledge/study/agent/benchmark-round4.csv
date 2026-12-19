@@ -1,0 +1,16 @@
+timestamp,model,level,task,run,pass,steps,seconds,sec_per_step,peak_pss_mb,outcome,failure_type,denied,note
+2026-12-19 14:37:07,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,1,1,4,40.6,10.1,929,done,,0,Successfully opened the Settings app. The task is complete.
+2026-12-19 14:38:29,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,1,0,3,26.4,8.8,928,done,done too early,0,Successfully turned on the dark theme by navigating to Settings and selecting Di
+2026-12-19 14:40:09,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,1,0,5,44.4,8.9,945,done,done too early,0,Open Clock app and start the stopwatch
+2026-12-19 14:42:17,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,1,0,6,69.2,11.5,946,done,done too early,0,The task is finished. The user requested a new contact named Alex Rivera with th
+2026-12-19 14:43:56,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,1,0,4,43.2,10.8,945,done,done too early,0,Set an alarm for 6:45 AM in the Clock app
+2026-12-19 14:46:43,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,1,0,15,101.3,6.8,1417,stopped,loop,0,Step limit reached (15).
+2026-12-19 14:47:53,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,1,0,1,18.4,18.4,1360,done,done too early,0,The screen shows the task is complete: Google is open.
+2026-12-19 14:50:22,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,1,1,15,98.6,6.6,1217,stopped,,0,Step limit reached (15).
+2026-12-19 14:52:34,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,1,0,15,75.7,5.0,1218,stopped,loop,0,Step limit reached (15).
+2026-12-19 14:54:48,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,1,0,15,79.4,5.3,1217,stopped,loop,0,Step limit reached (15).
+2026-12-19 14:56:32,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,1,1,1,31.2,31.2,1216,done,,0,The screen shows the task is complete: Settings is open.
+2026-12-19 14:59:28,MiniCPM5-1B-Q4_K_M.gguf,2,L2-1,1,0,15,115.6,7.7,1245,stopped,loop,0,Step limit reached (15).
+2026-12-19 15:02:22,MiniCPM5-1B-Q4_K_M.gguf,2,L2-4,1,0,15,102.9,6.9,1202,stopped,loop,0,Step limit reached (15).
+2026-12-19 15:05:18,MiniCPM5-1B-Q4_K_M.gguf,3,L3-1,1,0,15,104.8,7.0,983,stopped,loop,0,Step limit reached (15).
+2026-12-19 15:35:16,MiniCPM5-1B-Q4_K_M.gguf,3,L3-2,1,0,15,64.8,4.3,1201,stopped,loop,0,Step limit reached (15).

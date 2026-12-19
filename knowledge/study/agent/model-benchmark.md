@@ -149,3 +149,31 @@ A full re-run takes hours, so only a small sample was run. It includes 2 hidden-
 2. **Loops inside the right app** on level 2 and 3 tasks. The models reach Clock / Contacts / Settings, then tap the same few elements.
    - **Qwen, L3-1:** typed into the same field 7 times. A type with new text changes the screen, so the loop guard doesn't stop it.
 3. **A false "no" on a finished task** (Qwen L1-1, and MiniCPM needed 13 checks) still costs steps, but it no longer loses the run. The model's own "done" is accepted after 2 rejections.
+
+## Round 4: same 5 tasks, after removing the check right after the plan's open (19 December 2026)
+
+**Setup**
+- **Agent:** commit `4705430`. The done-check no longer runs right after the plan opens the app; the model decides "done", and the check confirms it.
+- **Same 5 tasks, 1 run each,** greedy decoding, no fine-tuning. Raw rows are in `benchmark-round4.csv`.
+
+| Model | L1-1 Settings | L2-1 Dark theme | L2-4 Stopwatch | L3-1 Contact | L3-2 Alarm | Passed |
+|---|---|---|---|---|---|---|
+| Qwen3.5-0.8B | ✓ 4 steps | ✗ done too early | ✗ done too early | ✗ done too early | ✗ done too early | 1/5 |
+| LFM2.5-1.2B-Instruct | ✗ loop | ✗ done too early | ✓* 15 steps | ✗ loop | ✗ loop | 1/5 |
+| MiniCPM5-1B | ✓ **1 step, 31 s** | ✗ loop | ✗ loop | ✗ loop | ✗ loop | 1/5 |
+
+**Total: 3/15** (round 3: 4/15). ✓* = passed by end state only (the stopwatch was started by tapping around).
+
+**What changed**
+- **Qwen no longer ends at step 1.** It works 3–6 steps, then says "done" too early, and its check agrees. In 1 of the 4 cases (L3-1) the check said "no" twice, and the rule that accepts "done" after 2 rejections let it through anyway.
+- **MiniCPM's Settings pass is now clean:** 1 step, 31 s (round 3: 15 steps, 271 s).
+- **LFM's round 3 Settings pass is gone.** It was an end-state pass, so it was expected to be unstable.
+
+**Process problem, caught by the watchdog**
+- The emulator's Android system crashed ("DeadSystemException: The system died"). That left uiautomator and the agent's accessibility service half-dead, and MiniCPM's L3-2 run never started (0 steps).
+- The watchdog stopped with a harness-error alert. The invalid row was removed, the phone was rebooted, and only that run was redone.
+- **Runner change:** it now restarts the agent's accessibility service before every run (`ensure_service`), because the service can be listed as bound while the app has lost it.
+
+**Next (agreed direction)**
+1. **Make "done" honest:** drop the accept-after-2-rejections rule, and require two checks to agree.
+2. **Sub-goal plans:** keep the plan's route (for example "Settings → Sound → touch sounds") as sub-goals, to cut the loops inside the right app.

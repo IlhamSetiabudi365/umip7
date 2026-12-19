@@ -299,8 +299,27 @@ def ensure_airplane():
             sys.exit("Could not turn airplane mode on.")
 
 
+SERVICE = f"{PKG}/{PKG}.AgentService"
+
+
+def ensure_service():
+    """uiautomator can crash ("Timeout while connecting UiAutomation") and leave the agent's accessibility service
+    listed as bound while the app no longer has it, so the app cannot run. Restart the service before every run."""
+    sh("settings put secure enabled_accessibility_services ''")
+    time.sleep(1.5)
+    sh(f"settings put secure enabled_accessibility_services {SERVICE}")
+    sh("settings put secure accessibility_enabled 1")
+    for _ in range(10):
+        time.sleep(1)
+        if "Bound services:{Service[label=UMIP7" in sh("dumpsys accessibility"):
+            time.sleep(1)
+            return
+    sys.exit("The agent's accessibility service could not be turned back on.")
+
+
 def reset_phone(task):
     ensure_airplane()
+    ensure_service()
     for p in APPS:
         sh(f"am force-stop {p}")
     for cmd in task["reset"]():
