@@ -18,8 +18,14 @@ class RunLog(dir: File, task: String, model: String) {
         write(JSONObject().put("type", "start").put("task", task).put("model", model).put("time", System.currentTimeMillis()))
     }
 
-    fun step(n: Int, screen: Screen, output: String, action: Action?, error: String?, result: String?, stats: String, ms: Long) {
+    fun step(
+        n: Int, screen: Screen, output: String, action: Action?, error: String?, result: String?, stats: String, ms: Long,
+        prompt: String? = null, grammar: String? = null,
+    ) {
         write(JSONObject().apply {
+            // The exact model input, so a step can be replayed off the phone and used as training data.
+            prompt?.let { put("prompt", it) }
+            grammar?.let { put("grammar", it) }
             put("type", "step"); put("step", n); put("app", screen.app)
             put("screen", Prompt.screenText(screen)); put("output", output)
             action?.let { put("action", it.toJson()) }
@@ -28,6 +34,10 @@ class RunLog(dir: File, task: String, model: String) {
             put("stats", runCatching { JSONObject(stats) }.getOrDefault(JSONObject())); put("ms", ms)
         })
     }
+
+    /** The yes/no "is the task complete?" check and its answer. */
+    fun check(n: Int, prompt: String, answer: String) =
+        write(JSONObject().put("type", "check").put("step", n).put("prompt", prompt).put("answer", answer))
 
     fun end(outcome: String, summary: String) =
         write(JSONObject().put("type", "end").put("outcome", outcome).put("summary", summary).put("time", System.currentTimeMillis()))

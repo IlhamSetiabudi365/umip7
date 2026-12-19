@@ -8,39 +8,59 @@ package dev.umip7.agent
 object Grammar {
     const val MAX_TEXT = 120
 
-    fun step(screen: Screen, apps: Collection<String>, allowDone: Boolean = true, excluded: Set<Int> = emptySet()): String {
-        val ids = screen.elements.filter { it.actionable && it.id !in excluded }.map { it.id }
+    /**
+     * `blocked`: keys of moves (see [Action.key]) that would only repeat something that changed nothing or was denied.
+     * `allowDone` / `allowAsk`: switched off by the loop's general guards (see Agent).
+     */
+    fun step(
+        screen: Screen, apps: Collection<String>, allowDone: Boolean = true, blocked: Set<String> = emptySet(),
+        allowAsk: Boolean = true,
+    ): String {
+        val actionable = screen.elements.filter { it.actionable }.map { it.id }
+        val taps = actionable.filter { "tap:$it" !in blocked }
+        val presses = actionable.filter { "long_press:$it" !in blocked }
         val fields = screen.elements.filter { it.editable && it.enabled }.map { it.id }
+        val scrolls = Action.SCROLL_DIRECTIONS.filter { "scroll:$it" !in blocked }
+        val openable = apps.filter { "open_app:$it" !in blocked }
         val moves = buildList {
-            if (ids.isNotEmpty()) { add("tap"); add("longpress") }
+            if (taps.isNotEmpty()) add("tap")
+            if (presses.isNotEmpty()) add("longpress")
             if (fields.isNotEmpty()) add("type")
-            addAll(listOf("scroll", "back", "home"))
-            if (apps.isNotEmpty()) add("open")
-            addAll(listOf("wait", "ask")); if (allowDone) add("done")
-        }
+            if (scrolls.isNotEmpty()) add("scroll")
+            if ("back" !in blocked) add("back")
+            if ("home" !in blocked) add("home")
+            if (openable.isNotEmpty()) add("open")
+            if ("wait" !in blocked) add("wait")
+            if (allowAsk) add("ask")
+            if (allowDone) add("done")
+        }.ifEmpty { listOf("done") }  // nothing left to try: the only honest answer is to stop
         return buildString {
             appendLine("root ::= \"{\" ws move ws \"}\"")
             appendLine("move ::= ${moves.joinToString(" | ")}")
-            if (ids.isNotEmpty()) {
-                appendLine("tap ::= ${key("action")} \"\\\"tap\\\",\" ws ${key("element")} element")
-                appendLine("longpress ::= ${key("action")} \"\\\"long_press\\\",\" ws ${key("element")} element")
-                appendLine("element ::= ${ids.joinToString(" | ") { "\"$it\"" }}")
+            if (taps.isNotEmpty()) {
+                appendLine("tap ::= ${key("action")} \"\\\"tap\\\",\" ws ${key("element")} (${taps.joinToString(" | ") { "\"$it\"" }})")
+            }
+            if (presses.isNotEmpty()) {
+                appendLine("longpress ::= ${key("action")} \"\\\"long_press\\\",\" ws ${key("element")} (${presses.joinToString(" | ") { "\"$it\"" }})")
             }
             if (fields.isNotEmpty()) {
                 appendLine("type ::= ${key("action")} \"\\\"type\\\",\" ws ${key("element")} field \",\" ws ${key("text")} text \",\" ws ${key("submit")} (\"true\" | \"false\")")
                 appendLine("field ::= ${fields.joinToString(" | ") { "\"$it\"" }}")
             }
-            appendLine("scroll ::= ${key("action")} \"\\\"scroll\\\",\" ws ${key("direction")} (${Action.SCROLL_DIRECTIONS.joinToString(" | ") { quoted(it) }})")
+            if (scrolls.isNotEmpty()) {
+                appendLine("scroll ::= ${key("action")} \"\\\"scroll\\\",\" ws ${key("direction")} (${scrolls.joinToString(" | ") { quoted(it) }})")
+            }
             appendLine("back ::= ${key("action")} \"\\\"back\\\"\"")
             appendLine("home ::= ${key("action")} \"\\\"home\\\"\"")
-            if (apps.isNotEmpty()) {
+            if (openable.isNotEmpty()) {
                 appendLine("open ::= ${key("action")} \"\\\"open_app\\\",\" ws ${key("app")} app")
-                appendLine("app ::= ${apps.joinToString(" | ") { quoted(it) }}")
+                appendLine("app ::= ${openable.joinToString(" | ") { quoted(it) }}")
             }
             appendLine("wait ::= ${key("action")} \"\\\"wait\\\"\"")
-            appendLine("ask ::= ${key("action")} \"\\\"ask_user\\\",\" ws ${key("question")} text")
-            appendLine("done ::= ${key("action")} \"\\\"done\\\",\" ws ${key("summary")} text")
+            appendLine("ask ::= ${key("action")} \"\\\"ask_user\\\",\" ws ${key("question")} sentence")
+            appendLine("done ::= ${key("action")} \"\\\"done\\\",\" ws ${key("summary")} sentence")
             appendLine("text ::= \"\\\"\" char{1,$MAX_TEXT} \"\\\"\"")
+            appendLine(SENTENCE)
             appendLine(CHAR)
             appendLine("ws ::= \" \"?")
         }
@@ -49,13 +69,22 @@ object Grammar {
     /** Grammar for the yes/no check that runs when the model says the task is done. */
     const val YES_NO = "root ::= \"yes\" | \"no\""
 
+    /** The same yes/no check for a thinking model: free reasoning (no tags inside), then the answer. */
+    const val THINK_YES_NO = "root ::= [^<]+ \"</think>\" [ \\n]* (\"yes\" | \"no\")"
+
     /** Grammar for the one-sentence plan shown to the user before anything runs. */
     fun plan(): String = buildString {
-        appendLine("root ::= \"{\" ws \"\\\"plan\\\":\" ws plan ws \"}\"")
-        appendLine("plan ::= \"\\\"\" char{1,200} \"\\\"\"")
-        appendLine(CHAR)
+        appendLine("root ::= \"{\" ws \"\\\"plan\\\":\" ws sentence ws \"}\"")
+        appendLine(SENTENCE)
         appendLine("ws ::= \" \"?")
     }
+
+    /**
+     * Questions and summaries are plain words: each word starts with a letter or digit and words are separated by
+     * single spaces. Small models can fall into loops of punctuation; this shape rules those out.
+     */
+    private const val SENTENCE = "sentence ::= \"\\\"\" word (\" \" word){0,24} \"\\\"\"\n" +
+        "word ::= [A-Za-z0-9] [A-Za-z0-9.,:;?!@+'/()%-]{0,23}"
 
     private const val CHAR = "char ::= [^\"\\\\\\x00-\\x1f] | \"\\\\\" [\"\\\\/nt]"
 

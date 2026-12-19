@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -43,7 +44,12 @@ std::string jstr(JNIEnv *env, jstring s) {
 }
 
 // Builds the prompt with the model's chat template. Falls back to ChatML if the template is not supported.
-std::string format_chat(const llama_model *model, const std::string &system, const std::string &user) {
+bool is_thinking_model(const llama_model *model) {
+    const char *tmpl = llama_model_chat_template(model, nullptr);
+    return tmpl && std::strstr(tmpl, "<think>\\n\\n</think>");
+}
+
+std::string format_chat(const llama_model *model, const std::string &system, const std::string &user, bool think) {
     llama_chat_message msgs[2] = {{"system", system.c_str()}, {"user", user.c_str()}};
     const char *tmpl = llama_model_chat_template(model, nullptr);
     std::vector<char> buf(2 * (system.size() + user.size()) + 1024);
@@ -52,12 +58,20 @@ std::string format_chat(const llama_model *model, const std::string &system, con
         buf.resize(n + 1);
         n = llama_chat_apply_template(tmpl, msgs, 2, true, buf.data(), (int32_t) buf.size());
     }
+    std::string out;
     if (n < 0) {
         LOGI("chat template not supported, using ChatML");
-        return "<|im_start|>system\n" + system + "<|im_end|>\n<|im_start|>user\n" + user +
-               "<|im_end|>\n<|im_start|>assistant\n";
+        out = "<|im_start|>system\n" + system + "<|im_end|>\n<|im_start|>user\n" + user +
+              "<|im_end|>\n<|im_start|>assistant\n";
+    } else {
+        out.assign(buf.data(), n);
     }
-    return std::string(buf.data(), n);
+    // Thinking models: their templates open an empty think block when thinking is off. The agent wants the
+    // answer straight away, so add the same empty block the template itself would add.
+    // (The template source holds the block as a Jinja string literal, with "\\n" escapes.)
+    // With `think`, the think block is left open so the model reasons first (the grammar must allow it).
+    if (is_thinking_model(model)) out += think ? "<think>\n" : "<think>\n\n</think>\n\n";
+    return out;
 }
 
 bool tokenize(const llama_vocab *vocab, const std::string &text, std::vector<llama_token> &out) {
@@ -128,7 +142,7 @@ Java_dev_umip7_agent_LlmEngine_nativeLoad(JNIEnv *env, jclass, jstring path, jin
 // Returns the generated text, or a string starting with "\u0001ERROR:" on failure.
 JNIEXPORT jstring JNICALL
 Java_dev_umip7_agent_LlmEngine_nativeGenerate(JNIEnv *env, jclass, jlong handle, jstring jsystem,
-                                              jstring juser, jstring jgrammar, jint maxTokens) {
+                                              jstring juser, jstring jgrammar, jint maxTokens, jboolean think) {
     auto *e = reinterpret_cast<Engine *>(handle);
     auto fail = [&](const std::string &msg) { return env->NewStringUTF(("\001ERROR:" + msg).c_str()); };
     if (!e) return fail("model not loaded");
@@ -136,8 +150,14 @@ Java_dev_umip7_agent_LlmEngine_nativeGenerate(JNIEnv *env, jclass, jlong handle,
     const auto t0 = Clock::now();
 
     std::vector<llama_token> tokens;
-    if (!tokenize(e->vocab, format_chat(e->model, jstr(env, jsystem), jstr(env, juser)), tokens))
+    if (!tokenize(e->vocab, format_chat(e->model, jstr(env, jsystem), jstr(env, juser), think == JNI_TRUE), tokens))
         return fail("tokenize failed");
+    // Follow the model's own chat template where the simple template code does not:
+    // a template that starts with bos_token needs BOS even when the vocab does not add it automatically.
+    const char *tmpl = llama_model_chat_template(e->model, nullptr);
+    if (tmpl && std::strstr(tmpl, "bos_token") && !llama_vocab_get_add_bos(e->vocab) &&
+        (tokens.empty() || tokens[0] != llama_vocab_bos(e->vocab)) && llama_vocab_bos(e->vocab) != LLAMA_TOKEN_NULL)
+        tokens.insert(tokens.begin(), llama_vocab_bos(e->vocab));
     if ((int) tokens.size() + maxTokens > (int) llama_n_ctx(e->ctx))
         return fail("prompt too long: " + std::to_string(tokens.size()) + " tokens");
 
@@ -171,15 +191,39 @@ Java_dev_umip7_agent_LlmEngine_nativeGenerate(JNIEnv *env, jclass, jlong handle,
         if (!g) { llama_sampler_free(smpl); llama_batch_ext_free(batch); return fail("invalid grammar"); }
         llama_sampler_chain_add(smpl, g);
     }
+    // A light penalty on tokens already generated in this answer: small models can loop on one token.
+    // It only reorders what the grammar allows, so the JSON shape stays valid.
+    llama_sampler_chain_add(smpl, llama_sampler_init_penalties(llama_vocab_n_tokens(e->vocab), 64, 1.1f, 0.0f, 0.0f));
     llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
 
     std::string out;
     int generated = 0;
     const auto t1 = Clock::now();
+    // Thinking budget: if the think block is still open near the end of the budget, close it ourselves,
+    // so the model must give its answer. The forced tokens go through the sampler too (grammar stays in step).
+    std::vector<llama_token> forced;
+    const int think_budget = maxTokens - 16;
+    bool think_open = think == JNI_TRUE;
     while (generated < maxTokens && !e->cancel) {
-        llama_token t = llama_sampler_sample(smpl, e->ctx, -1);
+        llama_token t;
+        if (think_open && forced.empty() && generated >= think_budget) {
+            const std::string close = "\n</think>\n\n";
+            forced.resize(close.size() + 8);
+            int n = llama_tokenize(e->vocab, close.c_str(), (int32_t) close.size(), forced.data(), (int32_t) forced.size(), false, true);
+            forced.resize(n > 0 ? n : 0);
+            std::reverse(forced.begin(), forced.end());
+            think_open = false;
+        }
+        if (!forced.empty()) {
+            t = forced.back();
+            forced.pop_back();
+            llama_sampler_accept(smpl, t);
+        } else {
+            t = llama_sampler_sample(smpl, e->ctx, -1);
+        }
         if (llama_vocab_is_eog(e->vocab, t)) break;
         out += piece(e->vocab, t);
+        if (think_open && out.find("</think>") != std::string::npos) think_open = false;
         generated++;
         llama_batch_ext_clear(batch);
         int idx = llama_batch_ext_add_token(batch, 0, t);
@@ -199,6 +243,12 @@ Java_dev_umip7_agent_LlmEngine_nativeGenerate(JNIEnv *env, jclass, jlong handle,
                std::to_string(ms_since(t1)) + "}";
     LOGI("%s", e->stats.c_str());
     return env->NewStringUTF(out.c_str());
+}
+
+JNIEXPORT jboolean JNICALL
+Java_dev_umip7_agent_LlmEngine_nativeCanThink(JNIEnv *, jclass, jlong handle) {
+    auto *e = reinterpret_cast<Engine *>(handle);
+    return e && is_thinking_model(e->model) ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jstring JNICALL

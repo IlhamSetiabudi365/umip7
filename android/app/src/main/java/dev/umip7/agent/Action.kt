@@ -27,6 +27,14 @@ sealed class Action {
             is AskUser -> "ask_user"; is Done -> "done"
         }
 
+    /** Identifies a move for the loop guard: the same key twice means the same move on the same target. */
+    val key: String
+        get() = when (this) {
+            is Tap -> "tap:$element"; is LongPress -> "long_press:$element"; is Type -> "type:$element:$text"
+            is Scroll -> "scroll:$direction"; is OpenApp -> "open_app:$app"
+            else -> name
+        }
+
     /** Short description for the log, written from the action itself (not by the model). */
     fun describe(screen: Screen?): String {
         fun el(id: Int) = screen?.element(id)?.let { "\"${it.label.take(40)}\"" } ?: "element $id"

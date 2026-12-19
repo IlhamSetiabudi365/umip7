@@ -38,7 +38,7 @@ class CoreTest {
 
     @Test fun grammarListsOnlyRealElementsAndApps() {
         val g = Grammar.step(screen, apps)
-        assertTrue(g.contains("element ::= \"1\" | \"2\" | \"3\" | \"5\""))  // 4 is plain text, not tappable
+        assertTrue(g.contains("ws (\"1\" | \"2\" | \"3\" | \"5\")"))  // 4 is plain text, not tappable
         assertTrue(g.contains("field ::= \"2\""))
         assertTrue(g.contains("""app ::= "\"Notes\"" | "\"Say \\\"Hi\\\"\"" | "\"Back\\\\slash\"""""))
         assertTrue(g.startsWith("root ::= "))
@@ -51,6 +51,36 @@ class CoreTest {
         assertFalse(g.contains("type ::="))
         assertFalse(g.contains("open ::="))
         assertTrue(g.contains("move ::= scroll | back | home | wait | ask | done"))
+    }
+
+    @Test fun grammarGuardsRemoveMovesThatWouldRepeat() {
+        val blocked = setOf("tap:1", "open_app:Notes", "scroll:up", "back", "wait")
+        val g = Grammar.step(screen, apps, allowDone = false, blocked = blocked, allowAsk = false)
+        assertTrue(g.contains("\"\\\"tap\\\",\" ws \"\\\"element\\\":\" ws (\"2\" | \"3\" | \"5\")"))
+        assertTrue(g.contains("\"\\\"long_press\\\",\" ws \"\\\"element\\\":\" ws (\"1\" | \"2\""))  // only the tap was blocked
+        assertFalse(g.contains("\"\\\"Notes\\\"\""))
+        assertFalse(g.contains("\"\\\"up\\\"\""))
+        assertTrue(g.contains("move ::= tap | longpress | type | scroll | home | open\n"))
+    }
+
+    @Test fun grammarFallsBackToDoneWhenNothingIsLeft() {
+        val bare = screen.copy(elements = emptyList())
+        val all = Action.SCROLL_DIRECTIONS.map { "scroll:$it" }.toSet() + setOf("back", "home", "wait")
+        assertTrue(Grammar.step(bare, emptyList(), allowDone = false, blocked = all, allowAsk = false).contains("move ::= done\n"))
+    }
+
+    @Test fun moveKeysIdentifyTheTarget() {
+        assertEquals("tap:3", Action.Tap(3).key)
+        assertEquals("open_app:Notes", Action.OpenApp("Notes").key)
+        assertEquals("scroll:down", Action.Scroll("down").key)
+        assertEquals("back", Action.Back().key)
+    }
+
+    @Test fun questionsAndSummariesAreWords() {
+        val g = Grammar.step(screen, apps)
+        assertTrue(g.contains("ask ::= ") && g.substringAfter("ask ::= ").substringBefore("\n").endsWith("sentence"))
+        assertTrue(g.contains("word ::= [A-Za-z0-9] "))
+        assertTrue(Grammar.plan().contains("sentence ::= "))
     }
 
     @Test fun promptShowsStateAndHistory() {
