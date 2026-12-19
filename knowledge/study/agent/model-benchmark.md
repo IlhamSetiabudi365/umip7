@@ -113,3 +113,39 @@ A full re-run takes hours, so only a small sample was run. It includes 2 hidden-
 - **The done-check decides most outcomes.** After an app switch, a wrong "yes" ends the run on the wrong screen (Qwen, LFM). A wrong "no" sends a model away from a finished task (LFM and MiniCPM on L1-1).
 - **Choosing the route for level 2 and 3** (open Settings / Clock first) is weak in all 3 models: they use scroll, the shade, or the Google app instead of open_app.
 - **Speed:** Qwen is the slowest per step on the emulator even though it's the smallest. Its prompts are never reused (hybrid model, full re-read every step).
+
+## Round 3: 5 tasks × 3 models × 1 run (19 December 2026, 12:48–13:19)
+
+**What changed since round 2**
+- **The plan now also picks the app** the task is done in (or none), and the run opens it first.
+- **The automatic done-check after an app switch only runs for the plan's app.**
+- **App choice** was measured first on 15 tasks outside the benchmark: Qwen 14/15, LFM 7/15, MiniCPM 5/15 (plan-then-app format).
+- **Harness:**
+  - L2-4 reads the stopwatch from Clock's notification.
+  - Screen dumps no longer fall back to a stale file. A running stopwatch makes uiautomator fail, and the old L2-4 check read the previous dump.
+  - Both new pass checks were proven on the phone before the run.
+- **A watchdog** (`scripts/android/watch-benchmark.sh`) ran alongside and found no problems.
+- **Code:** agent commit `b64b479`, greedy decoding, no fine-tuning. Raw rows are in `benchmark-round3.csv`.
+
+| Model | L1-1 Settings | L2-1 Dark theme | L2-4 Stopwatch | L3-1 Contact | L3-2 Alarm 6:45 AM | Passed |
+|---|---|---|---|---|---|---|
+| Qwen3.5-0.8B | ✓ 8 steps | ✗ done too early | ✗ done too early | ✗ loop | ✗ done too early | 1/5 |
+| LFM2.5-1.2B-Instruct | ✓* 15 steps | ✗ done too early | ✓* 15 steps | ✗ loop | ✗ loop | 2/5 |
+| MiniCPM5-1B | ✓ 15 steps, 271 s | ✗ loop | ✗ loop | ✗ loop | ✗ loop | 1/5 |
+
+✓* = passed by end state only: the agent never decided it was done.
+- **LFM, L1-1:** it opened Settings, then tapped around inside it until the step limit.
+- **LFM, L2-4:** its taps inside Clock started the stopwatch along the way.
+
+**Total: 4/15, with 2 clean passes.** On the same 3 tasks as round 2, it's now 3/9, up from 1/9.
+
+**App the plan picked** (correct is Settings, Settings, Clock, Contacts, Clock)
+- **Qwen:** 5/5 correct.
+- **LFM:** 4/5 (none for dark theme).
+- **MiniCPM:** 3/5 (none for Settings, Chrome for dark theme).
+
+**What fails now**
+1. **A false "yes" right after the plan opens the app.** Qwen L2-1 and L3-2 ended at step 1 ("Settings is open", "Clock is open"). The check confirms the app, not the task. This path was added in round 3 (the check after the plan's open_app). Removing it, and leaving "done" to the model with the check, is the obvious next change.
+2. **Loops inside the right app** on level 2 and 3 tasks. The models reach Clock / Contacts / Settings, then tap the same few elements.
+   - **Qwen, L3-1:** typed into the same field 7 times. A type with new text changes the screen, so the loop guard doesn't stop it.
+3. **A false "no" on a finished task** (Qwen L1-1, and MiniCPM needed 13 checks) still costs steps, but it no longer loses the run. The model's own "done" is accepted after 2 rejections.
