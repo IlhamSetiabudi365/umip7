@@ -2,7 +2,7 @@
 import statistics
 
 from common import (MODEL_COLORS, MODELS, OUTCOME_COLORS, TASKS, esc, grouped_bars, legend, load_round, page,
-                    stacked_bars, write_and_print)
+                    outcome_bars, write_and_print)
 
 CSS = """
 .round { break-before: page; }
@@ -20,18 +20,10 @@ OUT_PARTS = list(OUTCOME_COLORS.items())
 SERIES = [(m, MODEL_COLORS[m]) for m in MODELS]
 
 META = {
-    1: dict(agent="commit 1f6dcc0 (first version), 25-step limit",
-            tasks="15 tasks: 5 per level (L1 very simple, L2 simple, L3 mid)", runs="3 runs per task per model, greedy decoding",
-            note="Stopped at 125 of 135 runs: the emulator crashed (MiniCPM's last 10 runs never ran). Hidden set not run."),
-    2: dict(agent="commit eb7ea95 + harness 086ec89, 15-step limit",
-            tasks="3 tasks: L1-1, L2-1, L3-2 (one per level)", runs="1 run per task per model, greedy decoding",
-            note="First round after the prompt-format and grading fixes."),
-    3: dict(agent="commit b64b479 (plan picks the app), 15-step limit",
-            tasks="5 tasks: L1-1, L2-1, L2-4, L3-1, L3-2", runs="1 run per task per model, greedy decoding",
-            note="Watchdog added during this round: no problems found."),
-    4: dict(agent="commit 4705430 (no check right after the plan's open), 15-step limit",
-            tasks="Same 5 tasks as round 3", runs="1 run per task per model, greedy decoding",
-            note="Android system crash on the emulator spoiled one run; the watchdog caught it and that run was redone after a reboot."),
+    1: "15 tasks, 3 runs each. First version of the agent. Stopped at 125 runs (emulator crash).",
+    2: "3 tasks, 1 run each. After fixing bugs in the app and in the test grading.",
+    3: "5 tasks, 1 run each. New: the plan picks the right app first.",
+    4: "Same 5 tasks. New: removed a check that ended runs too early.",
 }
 
 
@@ -47,10 +39,7 @@ def chart(title, svg_html, caption, leg=None):
 
 
 def meta(n):
-    m = META[n]
-    return (f'<div class="meta"><b>Agent version</b><span>{m["agent"]}</span>'
-            f'<b>Tasks</b><span>{m["tasks"]}</span><b>Runs</b><span>{m["runs"]}</span>'
-            f'<b>Note</b><span>{m["note"]}</span></div>')
+    return f'<p class="muted">{META[n]}</p>'
 
 
 def cell(r):
@@ -59,10 +48,9 @@ def cell(r):
     if r["outcome_class"].startswith("Harness"):
         return '<td class="cell harn">harness error</td>'
     if r["pass"] == "1":
-        st = "step" if r["steps"] == "1" else "steps"
-        return f'<td class="cell pass">&#10003; {r["steps"]} {st}, {float(r["seconds"]):.0f}s</td>'
+        return '<td class="cell pass">&#10003; pass</td>'
     lab = "done too early" if r["outcome_class"] == "Said done too early" else "loop"
-    return f'<td class="cell fail">&#10007; {lab} ({r["steps"]})</td>'
+    return f'<td class="cell fail">&#10007; {lab}</td>'
 
 
 def task_table(n):
@@ -100,15 +88,15 @@ def overall():
         rows = ROUNDS[n]
         groups.append(f"Round {n}\n{len(rows)} runs")
         vals.append([100 * sum(r["pass"] == "1" for r in rows if r["m"] == m) / max(1, sum(1 for r in rows if r["m"] == m)) for m in MODELS])
-    g1 = grouped_bars(groups, SERIES, vals, 50, "Pass rate (% of runs)", fmt=lambda v: f"{v:.0f}%")
-    cats = [f"Round {n}" for n in (1, 2, 3, 4)]
+    g1 = grouped_bars(groups, SERIES, vals, 50, "Pass rate (% of runs)", height=215, fmt=lambda v: f"{v:.0f}%")
+    cats = [f"Round {n}\n{len(ROUNDS[n])} runs" for n in (1, 2, 3, 4)]
     counts = [[sum(1 for r in ROUNDS[n] if r["outcome_class"] == p) for p, _ in OUT_PARTS] for n in (1, 2, 3, 4)]
-    g2 = stacked_bars(cats, OUT_PARTS, counts)
+    g2 = outcome_bars(cats, OUT_PARTS, counts, height=215)
     return g1, g2
 
 
 def speed_table():
-    out = '<table><tr><th>Model</th><th class="c">Seconds per step (median, all rounds)</th><th class="c">Peak app RAM (PSS)</th><th class="c">Model file</th></tr>'
+    out = '<table><tr><th>Model</th><th class="c">Seconds per step</th><th class="c">Memory used</th><th class="c">Model file</th></tr>'
     size = {"Qwen3.5-0.8B": "0.53 GB", "LFM2.5-1.2B": "0.73 GB", "MiniCPM5-1B": "0.69 GB"}
     for m in MODELS:
         rs = [r for n in ROUNDS for r in ROUNDS[n] if r["m"] == m and r["sec_per_step"] not in ("", "0")]
@@ -122,102 +110,54 @@ def build():
     g1, g2 = overall()
     tot = {n: (sum(r["pass"] == "1" for r in ROUNDS[n]), len(ROUNDS[n])) for n in ROUNDS}
     body = f"""
-<h1>UMIP7 benchmark: four rounds</h1>
-<div class="sub">Three small models running inside the app on the Android emulator, fully offline, no fine-tuning. Every result is graded
-from Android's real state (settings, alarms, contacts, the app in front), never from the agent saying "done".</div>
+<h1>UMIP7 benchmark results</h1>
+<div class="sub">3 small AI models, running inside the phone, offline. A run passes only if the phone really shows the result.</div>
 
-<div class="callout"><b>Headline:</b> round 1 scored {tot[1][0]} of {tot[1][1]}, but much of that was our own bugs. After fixing them and
-improving the agent: round 2 {tot[2][0]} of {tot[2][1]}, round 3 {tot[3][0]} of {tot[3][1]}, round 4 {tot[4][0]} of {tot[4][1]}.
-Simple "open an app" tasks pass; multi-step tasks do not yet.</div>
-
-<h2>The four rounds at a glance</h2>
 <table>
-<tr><th>Round</th><th>Tasks &times; models &times; runs</th><th>Agent version</th><th class="c">Passed</th></tr>
-<tr><td><b>1</b></td><td>15 &times; 3 &times; 3 (stopped at 125 runs)</td><td>first version, 25 steps</td><td class="c">{tot[1][0]} / {tot[1][1]}</td></tr>
-<tr><td><b>2</b></td><td>3 &times; 3 &times; 1</td><td>format + grading fixes, per-model check, 15 steps</td><td class="c">{tot[2][0]} / {tot[2][1]}</td></tr>
-<tr><td><b>3</b></td><td>5 &times; 3 &times; 1</td><td>+ plan picks the app</td><td class="c">{tot[3][0]} / {tot[3][1]}</td></tr>
-<tr><td><b>4</b></td><td>5 &times; 3 &times; 1</td><td>+ no check right after the plan's open</td><td class="c">{tot[4][0]} / {tot[4][1]}</td></tr>
+<tr><th>Round</th><th>Setup</th><th class="c">Passed</th></tr>
+<tr><td><b>1</b></td><td>15 tasks &times; 3 runs</td><td class="c">{tot[1][0]} / {tot[1][1]}</td></tr>
+<tr><td><b>2</b></td><td>3 tasks, after bug fixes</td><td class="c">{tot[2][0]} / {tot[2][1]}</td></tr>
+<tr><td><b>3</b></td><td>5 tasks, plan picks the app</td><td class="c">{tot[3][0]} / {tot[3][1]}</td></tr>
+<tr><td><b>4</b></td><td>5 tasks, better check</td><td class="c">{tot[4][0]} / {tot[4][1]}</td></tr>
 </table>
 
-{chart("Pass rate per model, all four rounds", g1,
-       "Rounds 1 to 4. Each bar is passed runs divided by that model's runs in that round. The task sets differ: round 1 used 15 tasks "
-       "(MiniCPM 35 runs, the others 45), round 2 used 3 tasks, rounds 3 and 4 used the same 5 tasks. So compare rounds 3 and 4 directly, "
-       "and read the others as direction only.", legend(SERIES))}
-{chart("How every run ended, per round (all models together)", g2,
-       "Rounds 1 to 4, counts of runs. 'Harness error' rows are not model results: in round 1, MiniCPM's plan crashed before the agent "
-       "moved (9 runs). 'Loop / step limit' includes runs that hit the step limit.", legend(OUT_PARTS))}
+{chart("Pass rate per model, rounds 1 to 4", g1, "Rounds use different task sets. Rounds 3 and 4 use the same 5 tasks.", legend(SERIES))}
+{chart("How runs ended, rounds 1 to 4", g2[0], "Number of runs. Harness errors were test problems, not model results.", legend(g2[1]))}
 
 <h2>Speed and memory</h2>
 {speed_table()}
-<p class="small muted">Emulator: Android 17, x86_64, 6 cores, about 4 GB RAM (about 2.1 GB free for apps). A real phone is expected to be faster.</p>
 """
-    # per-round sections
     for n in (1, 2, 3, 4):
         rows = ROUNDS[n]
         cats, counts = outcome_counts(rows, lambda r: r["m"])
         body += f'<div class="round"><h2>Round {n}</h2>{meta(n)}'
-        if n == 1:
-            body += round1_table()
-            body += ('<p class="small">Tasks: L1-1 to L1-5 (open Settings, Clock, Contacts, Files; Clock Stopwatch tab), L2-1 to L2-5 '
-                     '(dark theme, screen timeout 10 min, adaptive brightness, start stopwatch, Do Not Disturb), L3-1 to L3-5 '
-                     '(new contact with phone, alarm 6:45 AM, dark theme + timeout, brightness + Do Not Disturb, new contact with email).</p>')
-        else:
-            body += task_table(n)
-        body += chart(f"Round {n}: how each model's runs ended", stacked_bars(cats, OUT_PARTS, counts),
-                      f"Round {n}. Number of runs per outcome, per model.", legend(OUT_PARTS))
+        body += round1_table() if n == 1 else task_table(n)
+        ob, shown = outcome_bars(cats, OUT_PARTS, counts, height=220)
+        body += chart(f"Round {n}: how runs ended, per model", ob, f"Round {n}. Number of runs.", legend(shown))
         body += "</div>"
 
     body += """
-<div class="round"><h2>What happened in each round</h2>
-<h3>Round 1</h3>
-<ul>
-<li><b>Qwen3.5-0.8B</b> said "done" at step 1 in every level 1 run, without doing anything (45 of 45 runs "done too early").</li>
-<li><b>LFM2.5-1.2B</b> almost always used all 25 steps (44 loops). Its one pass (Stopwatch tab) also used all 25 steps: it got there by chance.</li>
-<li><b>MiniCPM5-1B</b> looped or wrote junk text; 9 runs crashed at the plan stage. We later found it was running <b>without its start token</b>,
-    so these results say little about the model itself.</li>
-<li>"Open the Settings app" <b>could never pass</b>: the grading looked for <code>com.android.settings</code>, but the task is named
-    <code>com.android.settings.root</code>.</li>
-<li>The emulator crashed near the end of the round. Restarting it later loaded an old snapshot, which wiped the phone-side run logs.</li>
-</ul>
-<h3>Round 2</h3>
-<ul>
-<li>Qwen passed "Open the Settings app" in 1 step (16 s), the first clean pass.</li>
-<li>All other failures were real model mistakes (checked in every log): Qwen and LFM ended on the wrong screen because the
-    "is it done?" check said yes there (for example "dark theme applied" in an unrelated app); MiniCPM opened Settings but its check said no, so it left.</li>
-<li>No model found the route for dark theme or the alarm.</li>
-</ul>
-<h3>Round 3</h3>
-<ul>
-<li>The plan now picks the app: Qwen picked right 5 of 5, LFM 4 of 5, MiniCPM 3 of 5.</li>
-<li>4 passes: Qwen and MiniCPM on Settings (clean), LFM on Settings and Stopwatch (end state only: it was still tapping when the step limit hit).</li>
-<li>New false finish: the check right after the plan opened the app said "Settings is open, done" for dark theme and the alarm (Qwen, step 1).</li>
-<li>Watchdog ran alongside: no problems.</li>
-</ul>
-<h3>Round 4</h3>
-<ul>
-<li>Qwen no longer stopped at step 1; it worked 3 to 6 steps, then still said "done" too early, and its check agreed (once it was let through
-    by the "accept after 2 rejections" rule).</li>
-<li>MiniCPM's Settings pass became clean: 1 step, 31 s (round 3: 15 steps, 271 s). LFM's lucky Settings pass from round 3 disappeared.</li>
-<li>The emulator's Android system crashed ("the system died"), which broke screen reading and the agent's accessibility service. The
-    watchdog stopped with an alert; the phone was rebooted and only that run was redone.</li>
-</ul>
-
-<h2>What we changed to make the agent better</h2>
+<div class="round"><h2>What happened</h2>
 <table>
-<tr><th>Before round</th><th>Change</th><th>Why (evidence)</th></tr>
-<tr><td class="c"><b>2</b></td><td>Add the BOS start token when the model's template asks for it</td><td>MiniCPM gave empty answers to simple questions without it</td></tr>
-<tr><td class="c"><b>2</b></td><td>Add the empty think block for thinking models (Qwen, MiniCPM)</td><td>Their templates always add it when thinking is off</td></tr>
-<tr><td class="c"><b>2</b></td><td>Loop guard for every move: a move that changed nothing or was denied is blocked until the screen changes</td><td>Scroll repeated 24 times, a denied tap 10 times</td></tr>
-<tr><td class="c"><b>2</b></td><td>"Done" offered only after progress; one unanswered question at most; plain-word questions; light repetition penalty</td><td>Step-1 "done"s and junk text in round 1</td></tr>
-<tr><td class="c"><b>2</b></td><td>Done-check reasons first, style chosen per model on non-benchmark cases (MiniCPM thinks; others Goal / Now / Answer)</td><td>Plain yes/no was close to a coin flip</td></tr>
-<tr><td class="c"><b>2</b></td><td>Step limit 25 to 15; grading fixes (Settings task name, alarm AM/PM)</td><td>Faster failing runs; L1-1 could never pass</td></tr>
-<tr><td class="c"><b>3</b></td><td>The plan picks an installed app and the run starts there; the automatic check only fires in that app</td><td>Agents started on the home screen and wandered; Qwen picked right 14 of 15 on non-benchmark tasks</td></tr>
-<tr><td class="c"><b>3</b></td><td>Stopwatch graded from Clock's notification; no stale screen dumps</td><td>A running stopwatch broke the screen dump</td></tr>
-<tr><td class="c"><b>4</b></td><td>No done-check right after the plan opens the app</td><td>It confirmed the app, not the task (round 3 false finishes)</td></tr>
-<tr><td class="c"><b>4</b></td><td>Runner restarts the accessibility service before every run; watchdog</td><td>Emulator crash left the service half-dead</td></tr>
+<tr><th>Round</th><th>Key events</th></tr>
+<tr><td><b>1</b></td><td>Qwen said "done" too early every time. LFM and MiniCPM looped.<br>
+Later we found bugs: one model was set up wrong, and one test could never pass.</td></tr>
+<tr><td><b>2</b></td><td>First clean pass: Qwen opened Settings in 1 step.<br>No model could do the multi-step tasks.</td></tr>
+<tr><td><b>3</b></td><td>The plan picked the right app (Qwen 5 of 5).<br>4 passes, but a check ended some runs too early.</td></tr>
+<tr><td><b>4</b></td><td>MiniCPM opened Settings in 1 step (31 s).<br>Qwen still said "done" too early on harder tasks.</td></tr>
 </table>
-<p class="small muted">Rule kept throughout: no task-specific code or prompts. Every change is general, and changes were measured on tasks
-outside the benchmark (and sanity-checked on the hidden set), never tuned to the benchmark tasks.</p>
+
+<h2>What we changed</h2>
+<table>
+<tr><th>Before round</th><th>Change</th><th>Why</th></tr>
+<tr><td class="c"><b>2</b></td><td>Fixed the prompt format for each model</td><td>One model was half-broken</td></tr>
+<tr><td class="c"><b>2</b></td><td>Block moves that do nothing</td><td>It repeated the same move</td></tr>
+<tr><td class="c"><b>2</b></td><td>Smarter "is it done?" check</td><td>Yes/no answers were random</td></tr>
+<tr><td class="c"><b>2</b></td><td>Fixed test grading</td><td>Some tasks could never pass</td></tr>
+<tr><td class="c"><b>3</b></td><td>Plan picks the app first</td><td>It started in the wrong place</td></tr>
+<tr><td class="c"><b>4</b></td><td>Removed an early check</td><td>It ended runs too early</td></tr>
+</table>
+<p class="small muted">No task is hard-coded. Every change is general.</p>
 </div>
 """
     write_and_print("4-UMIP7-benchmark-results", page("UMIP7 benchmark results", body, CSS))

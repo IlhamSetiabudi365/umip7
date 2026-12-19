@@ -151,43 +151,57 @@ def path_arrow(d, label="", lx=0, ly=0, color="#555", size=10.5):
 
 
 # ---------------------------------------------------------------- charts (static: PDF, so no hover layer)
-def grouped_bars(groups, series, values, ymax, ylabel, width=640, height=260, fmt=lambda v: f"{v:g}", note=None):
-    """groups: x categories; series: [(name, color)]; values[g][s] = number. One axis, value labels on bars."""
-    left, right, top, bottom = 52, 10, 16, 46
+def grouped_bars(groups, series, values, ymax, ylabel, width=640, height=260, fmt=lambda v: f"{v:g}", note=None, ticks=5):
+    """Vertical grouped bar chart. groups: x categories; series: [(name, color)]; values[g][s] = number.
+    One y axis, light gridlines, a value above every bar, category names below."""
+    left, right, top, bottom = 50, 8, 18, 44
     pw, ph = width - left - right, height - top - bottom
     out = ""
-    ticks = 5
     for i in range(ticks + 1):
         v = ymax * i / ticks
         y = top + ph - ph * i / ticks
-        out += f'<line x1="{left}" y1="{y:.1f}" x2="{left + pw}" y2="{y:.1f}" stroke="#ececec"/>'
-        out += text(left - 6, y + 4, fmt(v), size=10, fill="#666", anchor="end")
-    out += f'<line x1="{left}" y1="{top + ph}" x2="{left + pw}" y2="{top + ph}" stroke="#bdbdbd"/>'
-    out += f'<text x="14" y="{top + ph / 2}" font-size="10" fill="#666" text-anchor="middle" transform="rotate(-90 14 {top + ph / 2})">{esc(ylabel)}</text>'
+        if i:
+            out += f'<line x1="{left}" y1="{y:.1f}" x2="{left + pw}" y2="{y:.1f}" stroke="#ededed" stroke-width="1"/>'
+        out += text(left - 8, y + 3.5, fmt(v), size=9.5, fill="#8a8a8a", anchor="end")
+    out += f'<line x1="{left}" y1="{top + ph}" x2="{left + pw}" y2="{top + ph}" stroke="#c4c4c4" stroke-width="1"/>'
+    out += (f'<text x="12" y="{top + ph / 2}" font-size="9.5" fill="#8a8a8a" text-anchor="middle" '
+            f'transform="rotate(-90 12 {top + ph / 2})">{esc(ylabel)}</text>')
     gw = pw / len(groups)
     n = len(series)
-    bw = min(34, (gw - 22) / n)
+    gap = 3
+    bw = min(30, (gw * 0.7 - gap * (n - 1)) / n)
     for gi, g in enumerate(groups):
-        gx = left + gi * gw + (gw - (bw * n + 2 * (n - 1))) / 2
+        gx = left + gi * gw + (gw - (bw * n + gap * (n - 1))) / 2
         for si, (sname, color) in enumerate(series):
             v = values[gi][si]
             if v is None:
                 continue
             h = ph * v / ymax
-            x = gx + si * (bw + 2)
+            x = gx + si * (bw + gap)
             y = top + ph - h
             if h > 0.5:
-                r = min(4, h / 2, bw / 2)
+                r = min(3, h, bw / 2)
                 out += (f'<path d="M{x:.1f},{top + ph} L{x:.1f},{y + r:.1f} Q{x:.1f},{y:.1f} {x + r:.1f},{y:.1f} '
                         f'L{x + bw - r:.1f},{y:.1f} Q{x + bw:.1f},{y:.1f} {x + bw:.1f},{y + r:.1f} L{x + bw:.1f},{top + ph} Z" fill="{color}"/>')
-            out += text(x + bw / 2, y - 4, fmt(v), size=9.5, fill="#333", anchor="middle")
-        lines = g.split("\n")
-        for li, ln in enumerate(lines):
-            out += text(left + gi * gw + gw / 2, top + ph + 16 + li * 13, ln, size=10, fill="#333", anchor="middle",
-                        weight=600 if li == 0 else 400)
+            if v:
+                out += text(x + bw / 2, y - 5, fmt(v), size=9.5, weight=600, fill="#333", anchor="middle")
+        for li, ln in enumerate(g.split("\n")):
+            out += text(left + gi * gw + gw / 2, top + ph + 17 + li * 13, ln, size=10 if li == 0 else 9,
+                        fill="#333" if li == 0 else "#8a8a8a", anchor="middle", weight=600 if li == 0 else 400)
     if note:
         out += text(left + pw, height - 4, note, size=9, fill="#888", anchor="end", italic=True)
     return svg(width, height, out)
+
+
+def outcome_bars(cats, parts, counts, width=640, height=240):
+    """How runs ended, as a plain grouped bar chart (counts of runs). Outcomes that never happen in this chart
+    are left out. Returns (svg, parts shown) so the caller can draw a matching legend."""
+    keep = [i for i in range(len(parts)) if any(c[i] for c in counts)]
+    shown = [parts[i] for i in keep]
+    vals = [[c[i] for i in keep] for c in counts]
+    top = max(max(v) for v in vals)
+    ymax = 5 if top < 5 else 5 * (top // 5 + 1)
+    return grouped_bars(cats, shown, vals, ymax, "Runs", width=width, height=height, fmt=lambda v: f"{v:.0f}"), shown
 
 
 def stacked_bars(cats, parts, counts, width=640, height=230, unit="runs"):
