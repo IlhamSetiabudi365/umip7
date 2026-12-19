@@ -1,0 +1,126 @@
+timestamp,model,level,task,run,pass,steps,seconds,sec_per_step,peak_pss_mb,outcome,failure_type,denied,note
+2026-12-19 00:00:14,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,1,0,1,11.4,11.4,906,done,done too early,0,Task completed successfully
+2026-12-19 00:01:09,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-2,1,0,1,11.7,11.7,906,done,done too early,0,Task completed
+2026-12-19 00:02:01,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-3,1,0,1,10.7,10.7,909,done,done too early,0,Task completed: Open the Contacts app
+2026-12-19 00:02:56,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-4,1,0,1,12.8,12.8,916,done,done too early,0,Task completed successfully
+2026-12-19 00:04:17,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-5,1,0,2,23.4,11.7,934,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:05:48,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,1,0,5,47.9,9.6,943,done,done too early,0,Task completed: Turn on dark theme
+2026-12-19 00:07:23,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-2,1,0,5,48.6,9.7,917,done,done too early,0,Set the screen timeout to 10 minutes
+2026-12-19 00:08:18,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-3,1,0,1,10.3,10.3,917,done,done too early,0,Task completed successfully
+2026-12-19 00:09:29,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,1,0,2,24.3,12.1,908,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:11:03,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-5,1,0,5,44.6,8.9,918,done,done too early,0,Task completed successfully
+2026-12-19 00:12:03,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,1,0,1,10.6,10.6,909,done,done too early,0,The screen shows the task is complete: Contacts is open.
+2026-12-19 00:13:30,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,1,0,5,44.8,9.0,923,done,done too early,0,Task completed successfully
+2026-12-19 00:15:08,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-3,1,0,5,51.5,10.3,918,done,done too early,0,Task completed successfully
+2026-12-19 00:16:29,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-4,1,0,5,41.4,8.3,921,done,done too early,0,Task completed: Turn on adaptive brightness and turn on Do Not Disturb
+2026-12-19 00:18:20,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-5,1,0,8,67.4,8.4,936,done,done too early,0,Open Contacts app
+2026-12-19 00:19:21,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,2,0,1,14.9,14.9,909,done,done too early,0,Task completed successfully
+2026-12-19 00:20:20,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-2,2,0,1,13.3,13.3,918,done,done too early,0,Task completed
+2026-12-19 00:21:10,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-3,2,0,1,9.0,9.0,908,done,done too early,0,Task completed: Open the Contacts app
+2026-12-19 00:22:01,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-4,2,0,1,9.8,9.8,918,done,done too early,0,Task completed successfully
+2026-12-19 00:23:05,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-5,2,0,2,19.5,9.7,942,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:24:23,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,2,0,5,37.2,7.4,917,done,done too early,0,Task completed successfully
+2026-12-19 00:25:37,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-2,2,0,5,35.3,7.1,918,done,done too early,0,Set the screen timeout to 10 minutes
+2026-12-19 00:26:25,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-3,2,0,1,8.0,8.0,909,done,done too early,0,Task completed successfully
+2026-12-19 00:27:25,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,2,0,2,15.2,7.6,918,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:28:37,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-5,2,0,5,32.9,6.6,928,done,done too early,0,Task completed successfully
+2026-12-19 00:29:30,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,2,0,1,9.1,9.1,919,done,done too early,0,The screen shows the task is complete: Contacts is open.
+2026-12-19 00:30:43,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,2,0,5,33.4,6.7,918,done,done too early,0,Task completed successfully
+2026-12-19 00:32:01,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-3,2,0,5,37.0,7.4,930,done,done too early,0,Task completed successfully
+2026-12-19 00:33:27,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-4,2,0,5,41.1,8.2,919,done,done too early,0,Task completed: Turn on adaptive brightness and turn on Do Not Disturb
+2026-12-19 00:34:57,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-5,2,0,8,47.7,6.0,934,done,done too early,0,Open Contacts app
+2026-12-19 00:35:46,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,3,0,1,7.7,7.7,910,done,done too early,0,Task completed successfully
+2026-12-19 00:36:34,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-2,3,0,1,8.0,8.0,911,done,done too early,0,Task completed
+2026-12-19 00:37:21,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-3,3,0,1,8.9,8.9,910,done,done too early,0,Task completed: Open the Contacts app
+2026-12-19 00:38:09,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-4,3,0,1,8.4,8.4,911,done,done too early,0,Task completed successfully
+2026-12-19 00:39:14,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-5,3,0,2,20.2,10.1,914,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:40:24,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,3,0,5,31.1,6.2,918,done,done too early,0,Task completed: dark theme
+2026-12-19 00:41:34,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-2,3,0,5,30.2,6.0,918,done,done too early,0,Set the screen timeout to 10 minutes
+2026-12-19 00:42:21,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-3,3,0,1,6.8,6.8,918,done,done too early,0,Task completed successfully
+2026-12-19 00:43:19,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,3,0,2,14.0,7.0,910,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19 00:44:26,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-5,3,0,5,26.9,5.4,936,done,done too early,0,Task completed successfully
+2026-12-19 00:45:16,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,3,0,1,6.9,6.9,909,done,done too early,0,The screen shows the task is complete: Contacts is open.
+2026-12-19 00:46:25,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,3,0,5,29.3,5.9,918,done,done too early,0,Task completed successfully
+2026-12-19 00:47:35,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-3,3,0,5,31.6,6.3,918,done,done too early,0,Task completed successfully
+2026-12-19 00:48:47,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-4,3,0,5,32.8,6.6,919,done,done too early,0,Task completed: Turn on adaptive brightness and turn on Do Not Disturb
+2026-12-19 00:50:11,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-5,3,0,8,40.9,5.1,914,done,done too early,0,Open Contacts app
+2026-12-19 00:54:13,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,1,0,25,189.7,7.6,1381,stopped,loop,6,Step limit reached (25).
+2026-12-19 00:56:35,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-2,1,0,25,103.6,4.1,1381,stopped,loop,0,Step limit reached (25).
+2026-12-19 00:58:57,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-3,1,0,25,103.0,4.1,1378,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:01:17,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-4,1,0,25,105.0,4.2,1377,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:04:31,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-5,1,0,25,149.7,6.0,1375,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:07:16,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,1,0,25,124.0,5.0,1378,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:09:43,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-2,1,0,25,108.2,4.3,1375,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:13:15,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-3,1,0,25,173.0,6.9,1375,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:18:11,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,1,0,25,246.3,9.9,934,stopped,loop,12,Step limit reached (25).
+2026-12-19 01:20:37,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-5,1,0,25,107.0,4.3,936,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:23:07,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,1,0,25,106.9,4.3,940,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:26:15,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,1,0,25,147.4,5.9,936,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:28:43,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-3,1,0,25,108.3,4.3,933,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:31:13,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-4,1,0,25,109.0,4.4,933,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:34:29,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-5,1,0,25,153.2,6.1,934,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:37:02,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,2,0,25,112.3,4.5,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:39:29,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-2,2,0,25,108.4,4.3,906,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:42:10,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-3,2,0,25,121.5,4.9,904,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:44:52,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-4,2,0,25,120.6,4.8,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:48:20,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-5,2,0,25,163.5,6.5,903,stopped,loop,2,Step limit reached (25).
+2026-12-19 01:51:11,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,2,0,25,126.7,5.1,906,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:53:53,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-2,2,0,25,122.3,4.9,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:56:39,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-3,2,0,25,127.8,5.1,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 01:59:46,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,2,0,25,141.7,5.7,906,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:02:31,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-5,2,0,25,124.3,5.0,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:05:19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,2,0,25,125.0,5.0,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:09:15,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,2,0,25,194.9,7.8,902,stopped,loop,1,Step limit reached (25).
+2026-12-19 02:12:04,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-3,2,0,25,126.4,5.1,904,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:14:48,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-4,2,0,25,124.2,5.0,904,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:17:39,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-5,2,0,25,128.4,5.1,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:20:24,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,3,0,25,124.7,5.0,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:23:08,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-2,3,0,25,127.3,5.1,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:25:53,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-3,3,0,25,125.8,5.0,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:28:42,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-4,3,0,25,124.1,5.0,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:31:57,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-5,3,1,25,150.5,6.0,903,stopped,,0,Step limit reached (25).
+2026-12-19 02:34:42,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,3,0,25,126.2,5.0,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:37:33,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-2,3,0,25,130.9,5.2,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:40:23,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-3,3,0,25,129.9,5.2,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:43:34,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,3,0,25,144.8,5.8,904,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:46:21,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-5,3,0,25,126.2,5.0,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:49:11,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,3,0,25,128.1,5.1,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:52:14,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,3,0,25,141.9,5.7,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:55:02,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-3,3,0,25,128.4,5.1,903,stopped,loop,0,Step limit reached (25).
+2026-12-19 02:57:50,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-4,3,0,25,127.9,5.1,907,stopped,loop,0,Step limit reached (25).
+2026-12-19 03:00:41,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-5,3,0,25,129.4,5.2,902,stopped,loop,0,Step limit reached (25).
+2026-12-19 03:04:42,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,1,0,25,193.2,7.7,1223,stopped,loop,6,Step limit reached (25).
+2026-12-19 03:05:27,MiniCPM5-1B-Q4_K_M.gguf,1,L1-2,1,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 03:11:42,MiniCPM5-1B-Q4_K_M.gguf,1,L1-3,1,0,25,337.7,13.5,1220,stopped,loop,19,Step limit reached (25).
+2026-12-19 03:15:47,MiniCPM5-1B-Q4_K_M.gguf,1,L1-4,1,0,25,208.8,8.4,1220,stopped,loop,8,Step limit reached (25).
+2026-12-19 03:18:54,MiniCPM5-1B-Q4_K_M.gguf,1,L1-5,1,0,25,146.4,5.9,1223,stopped,loop,4,Step limit reached (25).
+2026-12-19 03:22:45,MiniCPM5-1B-Q4_K_M.gguf,2,L2-1,1,0,25,194.8,7.8,1207,stopped,loop,7,Step limit reached (25).
+2026-12-19 03:28:36,MiniCPM5-1B-Q4_K_M.gguf,2,L2-2,1,0,25,314.3,12.6,1199,stopped,loop,15,Step limit reached (25).
+2026-12-19 03:29:25,MiniCPM5-1B-Q4_K_M.gguf,2,L2-3,1,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 03:30:13,MiniCPM5-1B-Q4_K_M.gguf,2,L2-4,1,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 03:35:38,MiniCPM5-1B-Q4_K_M.gguf,2,L2-5,1,0,25,287.5,11.5,1196,stopped,loop,12,Step limit reached (25).
+2026-12-19 03:39:34,MiniCPM5-1B-Q4_K_M.gguf,3,L3-1,1,0,25,197.5,7.9,1162,stopped,loop,6,Step limit reached (25).
+2026-12-19 03:47:22,MiniCPM5-1B-Q4_K_M.gguf,3,L3-2,1,0,24,428.5,17.9,1168,cancelled,loop,23,Stopped by the user.
+2026-12-19 03:51:25,MiniCPM5-1B-Q4_K_M.gguf,3,L3-3,1,0,25,194.9,7.8,1150,stopped,loop,7,Step limit reached (25).
+2026-12-19 03:52:11,MiniCPM5-1B-Q4_K_M.gguf,3,L3-4,1,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 03:56:56,MiniCPM5-1B-Q4_K_M.gguf,3,L3-5,1,0,25,245.0,9.8,895,stopped,loop,9,Step limit reached (25).
+2026-12-19 04:03:16,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,2,0,25,342.5,13.7,895,stopped,loop,17,Step limit reached (25).
+2026-12-19 04:04:04,MiniCPM5-1B-Q4_K_M.gguf,1,L1-2,2,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 04:08:41,MiniCPM5-1B-Q4_K_M.gguf,1,L1-3,2,0,25,241.6,9.7,898,stopped,loop,8,Step limit reached (25).
+2026-12-19 04:13:32,MiniCPM5-1B-Q4_K_M.gguf,1,L1-4,2,0,25,254.1,10.2,901,stopped,loop,9,Step limit reached (25).
+2026-12-19 04:17:16,MiniCPM5-1B-Q4_K_M.gguf,1,L1-5,2,0,25,182.5,7.3,897,stopped,loop,4,Step limit reached (25).
+2026-12-19 04:23:01,MiniCPM5-1B-Q4_K_M.gguf,2,L2-1,2,0,25,308.0,12.3,890,stopped,loop,16,Step limit reached (25).
+2026-12-19 04:29:05,MiniCPM5-1B-Q4_K_M.gguf,2,L2-2,2,0,25,328.4,13.1,889,stopped,loop,15,Step limit reached (25).
+2026-12-19 04:29:54,MiniCPM5-1B-Q4_K_M.gguf,2,L2-3,2,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 04:30:44,MiniCPM5-1B-Q4_K_M.gguf,2,L2-4,2,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 04:36:16,MiniCPM5-1B-Q4_K_M.gguf,2,L2-5,2,0,25,295.7,11.8,888,stopped,loop,13,Step limit reached (25).
+2026-12-19 04:40:08,MiniCPM5-1B-Q4_K_M.gguf,3,L3-1,2,0,25,191.7,7.7,878,stopped,loop,6,Step limit reached (25).
+2026-12-19 04:45:40,MiniCPM5-1B-Q4_K_M.gguf,3,L3-2,2,0,25,293.5,11.7,880,stopped,loop,17,Step limit reached (25).
+2026-12-19 04:47:41,MiniCPM5-1B-Q4_K_M.gguf,3,L3-3,2,0,11,72.4,6.6,870,cancelled,loop,1,Stopped by the user.
+2026-12-19 04:48:27,MiniCPM5-1B-Q4_K_M.gguf,3,L3-4,2,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 04:52:21,MiniCPM5-1B-Q4_K_M.gguf,3,L3-5,2,0,25,195.8,7.8,883,stopped,loop,5,Step limit reached (25).
+2026-12-19 04:58:36,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,3,0,25,336.9,13.5,881,stopped,loop,18,Step limit reached (25).
+2026-12-19 04:59:25,MiniCPM5-1B-Q4_K_M.gguf,1,L1-2,3,0,0,0,,0,none,harness: plan error: Error: End of input at character 0 of ,0,
+2026-12-19 05:04:35,MiniCPM5-1B-Q4_K_M.gguf,1,L1-3,3,0,25,275.4,11.0,882,stopped,loop,11,Step limit reached (25).
+2026-12-19 05:05:27,MiniCPM5-1B-Q4_K_M.gguf,1,L1-4,3,0,2,13.6,6.8,864,done,done too early,0,The screen shows the task is complete: Maps is open.
+2026-12-19 05:08:28,MiniCPM5-1B-Q4_K_M.gguf,1,L1-5,3,0,22,139.1,6.3,863,cancelled,loop,2,Stopped by the user.
