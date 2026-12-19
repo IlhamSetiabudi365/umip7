@@ -29,6 +29,9 @@ object Controller {
     var engine: LlmEngine? = null
     var job: Job? = null
     var lastRun: RunLog? = null
+    /** The confirmed plan and the task text it was made for. */
+    var plan: Agent.Plan? = null
+    var planTask: String? = null
     val lines = mutableListOf<String>()
     var listener: (() -> Unit)? = null
 
@@ -153,7 +156,8 @@ class MainActivity : Activity() {
             try {
                 val service = AgentService.instance ?: throw IllegalStateException("Turn on the accessibility service first.")
                 val plan = Agent(engine, service, Apps(this@MainActivity), Controller::log).plan(text)
-                planView.text = "Plan: $plan"
+                Controller.plan = plan; Controller.planTask = text
+                planView.text = "Plan: ${plan.text}\nApp: ${plan.app ?: "none (start from the home screen)"}"
                 runButton.visibility = View.VISIBLE
             } catch (e: CancellationException) { planView.text = "Stopped." }
             catch (e: Exception) { planView.text = "Error: ${e.message}" }
@@ -168,12 +172,14 @@ class MainActivity : Activity() {
         Controller.lines.clear()
         Controller.job = Controller.scope.launch {
             val runLog = RunLog(File(filesDir, "runs"), text, engine.modelFile.name)
+            val plan = Controller.plan.takeIf { Controller.planTask == text }
+            plan?.let { runLog.plan(it.text, it.app) }
             Controller.lastRun = runLog
             service.onStop = { Controller.stop() }
             service.showOverlay()
             Controller.log("Task: $text")
             try {
-                val outcome = Agent(engine, service, Apps(this@MainActivity), Controller::log).run(text, runLog, service)
+                val outcome = Agent(engine, service, Apps(this@MainActivity), Controller::log).run(text, plan, runLog, service)
                 runLog.end(if (outcome.finished) "done" else "stopped", outcome.summary)
                 Controller.log((if (outcome.finished) "Finished: " else "Not finished: ") + outcome.summary + " (${outcome.steps} steps)")
                 service.status(outcome.summary)

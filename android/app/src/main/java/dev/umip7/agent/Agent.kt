@@ -19,15 +19,19 @@ class Agent(
 ) {
     data class Outcome(val finished: Boolean, val summary: String, val steps: Int)
 
-    /** One-sentence plan for the user to confirm before anything runs. */
-    suspend fun plan(task: String): String = withContext(Dispatchers.Default) {
-        val out = engine.generate(Prompt.PLAN_SYSTEM, "Task: $task", Grammar.plan(), 240)
-        // If the model ran out of tokens before closing the JSON, show the task itself as the plan.
-        runCatching { JSONObject(out.substring(out.indexOf('{'), out.lastIndexOf('}') + 1)).getString("plan") }
-            .getOrNull()?.takeIf { it.isNotBlank() } ?: task
+    /** The plan the user confirms: one sentence, and the installed app the task is done in (null: none fits). */
+    data class Plan(val text: String, val app: String?)
+
+    suspend fun plan(task: String): Plan = withContext(Dispatchers.Default) {
+        val out = engine.generate(Prompt.PLAN_SYSTEM, Prompt.planUser(task, apps.names), Grammar.plan(apps.names), 240)
+        // If the model ran out of tokens before closing the JSON, show the task itself as the plan, with no app.
+        val json = runCatching { JSONObject(out.substring(out.indexOf('{'), out.lastIndexOf('}') + 1)) }.getOrNull()
+        val text = json?.optString("plan")?.takeIf { it.isNotBlank() } ?: task
+        val app = json?.optString("app")?.takeIf { it in apps.names }
+        Plan(text, app)
     }
 
-    suspend fun run(task: String, runLog: RunLog, ui: AgentUi): Outcome {
+    suspend fun run(task: String, plan: Plan?, runLog: RunLog, ui: AgentUi): Outcome {
         val started = SystemClock.uptimeMillis()
         val history = mutableListOf<Prompt.Step>()
         service.goHome()
@@ -43,7 +47,25 @@ class Agent(
         val blocked = mutableSetOf<String>()
         var progressed = false
         var askAllowed = true
-        for (step in 1..Policy.MAX_STEPS) {
+        var firstStep = 1
+        // Route: the plan named the app the task is done in, so start there. A wrong pick is not fatal: the model
+        // can still open another app. This is the planner's choice, not anything known about the task.
+        val planApp = plan?.app
+        if (planApp != null) {
+            val seen = screen
+            val action = Action.OpenApp(planApp)
+            ui.status("Step 1: ${action.describe(seen)} (from the plan)")
+            val r = service.perform(action, seen, apps)
+            screen = service.readScreen(apps)
+            if (r == "done" && screen.app != seen.app) progressed = true
+            runLog.step(1, seen, "(from the plan)", action, null, r, "{}", 0)
+            history += Prompt.Step("${action.describe(seen)} (from the plan)", r)
+            log("Step 1: ${action.describe(seen)} (from the plan)  → $r")
+            firstStep = 2
+            if (screen.app != seen.app && confirmDone(task, history, screen, runLog, 1))
+                return Outcome(true, "The screen shows the task is complete: ${screen.appLabel} is open.", 1)
+        }
+        for (step in firstStep..Policy.MAX_STEPS) {
             currentCoroutineContext().ensureActive()
             if (SystemClock.uptimeMillis() - started > Policy.MAX_MILLIS) return Outcome(false, "Time limit reached.", step - 1)
             ui.status("Step $step: thinking…")
@@ -106,7 +128,9 @@ class Agent(
             history += Prompt.Step(description, result)
             log("   → $result")
             // When a move brings up a different app, check whether the task is already complete.
-            if (screen.app != seen.app && action !is Action.Done && confirmDone(task, history, screen, runLog, step)) {
+            // Only for the app the plan chose: a check that says "yes" too easily would otherwise end runs in wrong apps.
+            val intoPlanApp = planApp == null || screen.appLabel == planApp
+            if (screen.app != seen.app && intoPlanApp && action !is Action.Done && confirmDone(task, history, screen, runLog, step)) {
                 runLog.step(step, screen, "", null, null, "check: complete", "{}", 0)
                 return Outcome(true, "The screen shows the task is complete: ${screen.appLabel} is open.", step)
             }

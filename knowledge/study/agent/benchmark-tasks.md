@@ -29,7 +29,7 @@ Test inputs for `scripts/android/benchmark.py`, following section 6 of `knowledg
 | L2-1 | Turn on dark theme | `cmd uimode night` says `yes` | `cmd uimode night no` |
 | L2-2 | Set the screen timeout to 10 minutes | `settings get system screen_off_timeout` = `600000` | restore the value read at the start of the benchmark |
 | L2-3 | Turn on adaptive brightness | `settings get system screen_brightness_mode` = `1` | `settings put system screen_brightness_mode 0` |
-| L2-4 | Open the Clock app and start the stopwatch | Re-open Clock + dump: a "Lap" or "Pause" button is on screen (stopwatch is running) | `pm clear` Clock, re-grant notifications |
+| L2-4 | Open the Clock app and start the stopwatch | Clock's stopwatch notification has a "Pause" action (it shows "Pause / Lap" while running, "Start / Reset" when paused). Round 2 fix: a running stopwatch keeps uiautomator from dumping, and the old check read a stale dump. | `pm clear` Clock, re-grant notifications |
 | L2-5 | Turn on Do Not Disturb | `settings get global zen_mode` is not `0` | `settings put global zen_mode 0` |
 
 ## Level 3 — mid (6–12 steps)

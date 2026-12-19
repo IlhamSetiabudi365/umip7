@@ -50,7 +50,13 @@ def setting(ns, key):
 def dump_nodes():
     """uiautomator dump of the whole screen as a list of dicts."""
     for _ in range(3):
-        sh("uiautomator dump /sdcard/ui.xml")
+        # Remove the old file first: when the screen never goes idle (a running stopwatch), uiautomator fails and
+        # would otherwise leave the previous dump behind, which was then read as the current screen.
+        sh("rm -f /sdcard/ui.xml")
+        out = sh("uiautomator dump /sdcard/ui.xml")
+        if "dumped to" not in out:
+            time.sleep(1)
+            continue
         xml = adb("shell", "cat /sdcard/ui.xml")
         try:
             root = ET.fromstring(xml[xml.index("<?xml"):] if "<?xml" in xml else xml)
@@ -200,8 +206,16 @@ def alarm_at(hhmm, ampm):
     return lambda: bool(pat.search(setting("system", "next_alarm_formatted")))
 
 
-def stopwatch_running(nodes):
-    return any(n["text"].strip().lower() in ("lap", "pause") or n["desc"].strip().lower() in ("lap", "pause") for n in nodes)
+def stopwatch_running():
+    """Read from Clock's stopwatch notification (shown while Clock is in the background): its actions are
+    "Pause" and "Lap" while the stopwatch runs, "Start" and "Reset" when paused. A running stopwatch keeps the
+    screen from going idle, so a uiautomator dump of it is not reliable."""
+    out = adb("shell", "dumpsys notification --noredact")
+    for block in out.split("NotificationRecord(")[1:]:
+        head = block.split("\n", 1)[0]
+        if "pkg=com.google.android.deskclock" in head and "channel=Stopwatch" in head:
+            return re.search(r'\[\d+\] "Pause"', block) is not None
+    return False
 
 
 def stopwatch_tab(nodes):
@@ -248,8 +262,7 @@ TASKS = [
       lambda: setting("system", "screen_off_timeout") == "600000", apps=[SETTINGS]),
     T("L2-3", 2, "Turn on adaptive brightness", lambda: ["settings put system screen_brightness_mode 0"],
       lambda: setting("system", "screen_brightness_mode") == "1", apps=[SETTINGS]),
-    T("L2-4", 2, "Open the Clock app and start the stopwatch", clock_reset,
-      ui_check("com.google.android.deskclock", stopwatch_running), baseline=False, apps=[CLOCK]),
+    T("L2-4", 2, "Open the Clock app and start the stopwatch", clock_reset, stopwatch_running, apps=[CLOCK]),
     T("L2-5", 2, "Turn on Do Not Disturb", lambda: ["settings put global zen_mode 0"],
       lambda: setting("global", "zen_mode") not in ("0", "null", ""), apps=[SETTINGS]),
     T("L3-1", 3, "Create a new contact named Alex Rivera with the phone number 5550142", contacts_reset,

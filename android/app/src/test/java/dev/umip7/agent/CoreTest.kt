@@ -78,6 +78,15 @@ class CoreTest {
         assertFalse(Prompt.CHECK_SYSTEM_BRIEF.contains("\n"))
     }
 
+    @Test fun planChoosesOnlyAnInstalledAppOrNone() {
+        val g = Grammar.plan(apps)
+        assertTrue(g.contains("app ::= \"\\\"Notes\\\"\""))
+        assertTrue(g.trimEnd().lines().first { it.startsWith("app ::=") }.endsWith("\"\\\"none\\\"\""))
+        assertTrue(g.startsWith("root ::= \"{\" ws \"\\\"plan\\\":\" ws sentence \",\" ws \"\\\"app\\\":\" ws app"))
+        assertTrue(Prompt.planUser("do it", apps).startsWith("Task: do it\n\nInstalled apps: Notes, "))
+        assertFalse(Prompt.PLAN_SYSTEM.contains("\n"))
+    }
+
     @Test fun moveKeysIdentifyTheTarget() {
         assertEquals("tap:3", Action.Tap(3).key)
         assertEquals("open_app:Notes", Action.OpenApp("Notes").key)
@@ -89,7 +98,7 @@ class CoreTest {
         val g = Grammar.step(screen, apps)
         assertTrue(g.contains("ask ::= ") && g.substringAfter("ask ::= ").substringBefore("\n").endsWith("sentence"))
         assertTrue(g.contains("word ::= [A-Za-z0-9] "))
-        assertTrue(Grammar.plan().contains("sentence ::= "))
+        assertTrue(Grammar.plan(apps).contains("sentence ::= "))
     }
 
     @Test fun promptShowsStateAndHistory() {

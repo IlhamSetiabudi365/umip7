@@ -77,11 +77,15 @@ object Grammar {
     const val THINK_YES_NO = "root ::= [^<]+ \"</think>\" [ \\n]* (\"yes\" | \"no\")"
 
     /** Grammar for the one-sentence plan shown to the user before anything runs. */
-    fun plan(): String = buildString {
-        appendLine("root ::= \"{\" ws \"\\\"plan\\\":\" ws sentence ws \"}\"")
+    fun plan(apps: Collection<String>): String = buildString {
+        appendLine("root ::= \"{\" ws \"\\\"plan\\\":\" ws sentence \",\" ws \"\\\"app\\\":\" ws app ws \"}\"")
+        appendLine("app ::= " + (apps + NO_APP).joinToString(" | ") { quoted(it) })
         appendLine(SENTENCE)
         appendLine("ws ::= \" \"?")
     }
+
+    /** The plan's answer when no installed app fits the task. */
+    const val NO_APP = "none"
 
     /**
      * Questions and summaries are plain words: each word starts with a letter or digit and words are separated by

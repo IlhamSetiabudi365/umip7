@@ -35,6 +35,9 @@ class RunLog(dir: File, task: String, model: String) {
         })
     }
 
+    fun plan(text: String, app: String?) =
+        write(JSONObject().put("type", "plan").put("plan", text).put("app", app ?: Grammar.NO_APP))
+
     /** The yes/no "is the task complete?" check and its answer. */
     fun check(n: Int, prompt: String, answer: String) =
         write(JSONObject().put("type", "check").put("step", n).put("prompt", prompt).put("answer", answer))
