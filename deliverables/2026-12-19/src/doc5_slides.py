@@ -85,11 +85,11 @@ def outcome_chart():
 
 def build():
     s = []
-    s.append(slide(1, "Progress update &middot; 19 December 2026", "UMIP7: an AI agent that lives on your phone",
+    s.append(slide(1, "Progress update", "UMIP7: an AI agent that lives on your phone",
                    "Type one sentence. A small AI model inside the phone, fully offline, operates your apps for you.",
                    "",
                    "Introduce the project in one breath: an assistant that does tasks on your phone by itself, using the apps you "
-                   "already have, without the internet. Say this video covers what we built since last night, how we tested it, "
+                   "already have, without the internet. Say this video covers what we have built, how we tested it, "
                    "what we learned, and what comes next.", cls="title"))
     s.append(slide(2, "The idea", "Why an on-phone, offline agent?", "",
                    '<div class="cols3">'
@@ -102,7 +102,7 @@ def build():
                    "Explain the problem in plain words, then our two choices: everything on the phone (privacy, offline), and "
                    "no shortcuts (it must really operate the apps). This rule is why progress is harder, and why it is worth more."))
     s.append(slide(3, "Our brief", "What we committed to, and where we are", "",
-                   '<table class="s"><tr><th>Goal</th><th>Status today</th></tr>'
+                   '<table class="s"><tr><th>Goal</th><th>Current status</th></tr>'
                    '<tr><td>Deploy the model locally on a mobile phone</td><td><span class="chip g">Done on the emulator</span></td></tr>'
                    '<tr><td>Offline edge agentic automation</td><td><span class="chip y">Works, reliable only on simple tasks</span></td></tr>'
                    '<tr><td>Fully tested prototype</td><td><span class="chip y">Test system ready; agent not passing yet</span></td></tr>'
@@ -127,17 +127,17 @@ def build():
                    "Android's Accessibility service. The overlay shows what the agent is doing and gives the user a STOP button. "
                    "The app has no internet permission at all. Installing it: build the APK, install it, switch on Accessibility, "
                    "copy in the model file (about 0.5 to 0.7 GB)."))
-    s.append(slide(6, "Since last night", "What we built and did in about 19 hours", "",
+    s.append(slide(6, "Progress so far", "What we have built and done", "",
                    '<div class="cols2"><div><ul class="big">'
                    '<li>Rebuilt the app <b>from scratch</b> for on-phone, offline use</li>'
                    '<li>Compiled llama.cpp into the app; 3 candidate models</li>'
                    '<li>Built a <b>benchmark system</b>: phone resets, real-state grading, watchdog</li>'
-                   '<li>Ran <b>4 benchmark rounds</b> overnight and today</li></ul></div><div><ul class="big">'
+                   '<li>Ran <b>4 benchmark rounds</b>, each after a round of improvements</li></ul></div><div><ul class="big">'
                    '<li>Found and fixed <b>2 bugs in the app</b> and <b>3 in the grading</b></li>'
                    '<li>Improved the agent: loop guard, plan picks the app, smarter done-check</li>'
                    '<li>Built a PC replay tool: test ideas in seconds, not minutes</li>'
                    '<li>15 commits, all results written up</li></ul></div></div>',
-                   "Give a sense of pace: a working on-device agent and a trustworthy test system in under a day. Mention that "
+                   "Give a sense of progress: a working on-device agent and a trustworthy test system. Mention that "
                    "reading the logs carefully found bugs that made the first results look much worse than they were."))
     s.append(slide(7, "How we test", "A fair benchmark, graded by the phone itself", "",
                    '<div class="cols2"><div class="card"><h3>Method</h3><ul>'
@@ -153,7 +153,7 @@ def build():
     s.append(slide(8, "Results", f"Four rounds: from {TOT[1][0]}/{TOT[1][1]} to real passes", "",
                    f'<div class="cols2" style="grid-template-columns: 1.25fr 1fr; align-items: start"><div>{legend(SERIES)}{results_chart()}</div>'
                    f'<div><table class="s"><tr><th>Round</th><th>Setup</th><th>Passed</th></tr>'
-                   f'<tr><td>1</td><td>15 tasks &times; 3 runs (overnight)</td><td>{TOT[1][0]} / {TOT[1][1]}</td></tr>'
+                   f'<tr><td>1</td><td>15 tasks &times; 3 runs</td><td>{TOT[1][0]} / {TOT[1][1]}</td></tr>'
                    f'<tr><td>2</td><td>3 tasks, after bug fixes</td><td>{TOT[2][0]} / {TOT[2][1]}</td></tr>'
                    f'<tr><td>3</td><td>5 tasks, plan picks the app</td><td>{TOT[3][0]} / {TOT[3][1]}</td></tr>'
                    f'<tr><td>4</td><td>5 tasks, check fix</td><td>{TOT[4][0]} / {TOT[4][1]}</td></tr></table>'
@@ -173,9 +173,9 @@ def build():
                    "easier than doing), and the loops need the agent to follow a route of sub-goals, which is our next step."))
     s.append(slide(10, "Issues we hit", "Problems along the way, and what we did", "",
                    '<table class="s"><tr><th>Problem</th><th>What we did</th></tr>'
-                   '<tr><td>MiniCPM ran without its start token: half-broken all night</td><td>Fixed the prompt format for every model</td></tr>'
+                   '<tr><td>MiniCPM ran without its start token: half-broken in round 1</td><td>Fixed the prompt format for every model</td></tr>'
                    '<tr><td>Grading bugs: "Open Settings" could never pass; stopwatch read a stale screen</td><td>Fixed and proved every check on the phone</td></tr>'
-                   '<tr><td>Emulator crashed overnight; a restart wiped the phone\'s logs</td><td>Cold boot only; logs copied to the PC after every run</td></tr>'
+                   '<tr><td>Emulator crashed in round 1; a restart wiped the phone\'s logs</td><td>Cold boot only; logs copied to the PC after every run</td></tr>'
                    '<tr><td>Android system crash during round 4</td><td>Watchdog caught it; reboot; spoiled run redone</td></tr>'
                    '<tr><td>Small models answer yes/no almost at random</td><td>Let them reason first, chosen per model</td></tr></table>',
                    "Show that we treat results scientifically: when the numbers looked bad, we checked whether the test or the "
@@ -187,7 +187,7 @@ def build():
                    '<li><b>Simple tasks work; multi-step tasks do not yet.</b> A demo of only "open an app" would not show real value.</li></ul>'
                    '<ul class="big"><li><b>We refuse to fake it.</b> Hard-coding tasks would make a demo look perfect but would not be a real '
                    'agent. We keep the general approach.</li>'
-                   '<li><b>We first had to make the measurements trustworthy</b>: half of today went into finding bugs in the app '
+                   '<li><b>We first had to make the measurements trustworthy</b>: a large part of our work went into finding bugs in the app '
                    'and the grading, so that progress is real.</li></ul></div>',
                    "This is the key slide. Explain calmly: we are improving the agent's architecture so the small model makes better "
                    "decisions, instead of shipping a scripted demo. The foundation works; reliability is what we are building now."))

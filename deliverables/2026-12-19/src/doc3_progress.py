@@ -1,4 +1,4 @@
-"""PDF 3: detailed account of what we did from last night to now, and what is left."""
+"""PDF 3: detailed account of what we have done so far, and what is left."""
 from common import page, write_and_print
 
 CSS = """
@@ -13,53 +13,52 @@ td.k { width: 82px; }
 """
 
 BODY = """
-<h1>UMIP7: what we did from last night to now</h1>
-<div class="sub">From 18 December 2026, about 21:00, to 19 December 2026, about 16:00. Branch <code>feat/on-device-app</code>,
-15 commits, nothing pushed yet.</div>
+<h1>UMIP7: progress report</h1>
+<div class="sub">What we have done so far and what is left. Status as of 19 December 2026. Branch <code>feat/on-device-app</code>.</div>
 
 <div class="callout ok"><b>In one paragraph:</b> we rebuilt UMIP7 from scratch as an Android app that runs the AI model
 <b>inside the phone, fully offline</b>, and operates other apps through Accessibility with no hard-coded tasks. We benchmarked
-three small models in four rounds. The first overnight round looked like a total failure (1 of 125), but reading the run logs
+three small models in four rounds. The first round looked like a total failure (1 of 125), but reading the run logs
 showed that much of it was <b>our own bugs</b>: two prompt-format bugs in the app and three grading bugs in the test runner. After
 fixing them and improving the agent's design, simple "open an app" tasks pass, but multi-step tasks (dark theme, alarm, contact)
 do not yet. The two remaining causes are clear: the agent <b>says "done" too early</b>, or it <b>loops inside the right app</b>.</div>
 
-<h2>Timeline</h2>
+<h2>What we did, stage by stage</h2>
 <table>
-<tr><th>When</th><th>What happened</th><th>Result</th></tr>
-<tr><td class="t">18 Dec 21:00</td><td><b>New direction agreed.</b> The whole agent runs on the phone (the emulator for now), offline, with a small
+<tr><th>Stage</th><th>What happened</th><th>Result</th></tr>
+<tr><td class="t">Direction</td><td><b>New direction agreed.</b> The whole agent runs on the phone (the emulator for now), offline, with a small
 model (0.5 to 1.5 billion parameters), built from scratch, and <b>no hard-coded tasks</b>. Design doc written
 (<code>knowledge/design/on-device-agent.md</code>) and a model-usage guide for Claude.</td><td>Plan approved</td></tr>
-<tr><td class="t">18 Dec 21:30</td><td><b>Toolchain</b> set up inside the project: JDK 17, Android SDK through Google's new Android CLI (the old
+<tr><td class="t">Toolchain</td><td><b>Toolchain</b> set up inside the project: JDK 17, Android SDK through Google's new Android CLI (the old
 <code>sdkmanager</code> is deprecated), NDK 28, CMake, Gradle 9.9.4, llama.cpp b13435. All downloads checksum-verified.</td><td>Builds on Linux</td></tr>
-<tr><td class="t">18 Dec 21:45</td><td><b>The Android app</b>: Accessibility service (eyes and hands), overlay with Stop, approval prompts and a pointer,
+<tr><td class="t">The app</td><td><b>The Android app</b>: Accessibility service (eyes and hands), overlay with Stop, approval prompts and a pointer,
 llama.cpp compiled in through JNI, a grammar that only allows real elements and apps, run logs, unit tests. No INTERNET
 permission.</td><td>App runs a task end to end</td></tr>
-<tr><td class="t">18 Dec 22:54</td><td>Added a <b>done-check</b> and a first <b>loop guard</b>. Downloaded the 3 candidate models (Qwen3.5-0.8B, LFM2.5-1.2B,
+<tr><td class="t">Checks and models</td><td>Added a <b>done-check</b> and a first <b>loop guard</b>. Downloaded the 3 candidate models (Qwen3.5-0.8B, LFM2.5-1.2B,
 MiniCPM5-1B, about 0.5 to 0.7 GB each, checksums verified). First smoke tests: MiniCPM opened Settings in 1 step.</td><td>Ready to benchmark</td></tr>
-<tr><td class="t">19 Dec 00:00 to 05:08</td><td><b>Benchmark round 1</b> (overnight): 15 tasks in 3 levels, 3 models, 3 runs each. The emulator crashed at 05:08 after
+<tr><td class="t">Benchmark round 1</td><td><b>Benchmark round 1</b>: 15 tasks in 3 levels, 3 models, 3 runs each. The emulator crashed after
 125 of 135 runs.</td><td class="fail">1 of 125 passed</td></tr>
-<tr><td class="t">08:45 to 09:53</td><td>Restarting the emulator loaded an old quick-boot snapshot (8 December), which <b>reverted the phone's storage</b>: the app,
+<tr><td class="t">Investigation</td><td>Restarting the emulator loaded an old quick-boot snapshot, which <b>reverted the phone's storage</b>: the app,
 the models and the round 1 run logs on the phone were lost (the results table on the PC was safe). Reinstalled everything and
 reproduced the failures step by step.</td><td>Root causes found</td></tr>
-<tr><td class="t">09:53 to 10:31</td><td><b>Bugs found in the app</b>: MiniCPM ran without its start token (it was half-broken all night); thinking models
+<tr><td class="t">Fixes in the app</td><td><b>Bugs found in the app</b>: MiniCPM ran without its start token (it was half-broken during round 1); thinking models
 were missing their empty think block; a cut-off plan crashed runs. <b>Design fixes</b>: loop guard for every kind of move,
 "done" only after progress, plain-word questions, light repetition penalty. Built a <b>PC replay tool</b> (llama.cpp on the PC)
 to test prompts in seconds instead of minutes.</td><td>Committed</td></tr>
-<tr><td class="t">10:31 to 10:57</td><td>Done-check style chosen <b>per model</b>, measured on tasks that are not in the benchmark. Step limit 25 to 15.
+<tr><td class="t">Fixes in the grading</td><td>Done-check style chosen <b>per model</b>, measured on tasks that are not in the benchmark. Step limit 25 to 15.
 <b>Two grading bugs</b> found in the test runner: "Open the Settings app" could never pass (Settings' task is called
 <code>com.android.settings.root</code>), and the alarm check would accept PM for AM.</td><td>Committed</td></tr>
-<tr><td class="t">10:58 to 11:19</td><td><b>Benchmark round 2</b>: 3 tasks (one per level), 3 models, 1 run.</td><td>1 of 9 passed</td></tr>
-<tr><td class="t">11:20 to 12:47</td><td><b>The plan now picks the app</b> and the run starts there (measured first on 15 non-benchmark tasks: Qwen picked right
+<tr><td class="t">Benchmark round 2</td><td><b>Benchmark round 2</b>: 3 tasks (one per level), 3 models, 1 run.</td><td>1 of 9 passed</td></tr>
+<tr><td class="t">Plan picks the app</td><td><b>The plan now picks the app</b> and the run starts there (measured first on 15 non-benchmark tasks: Qwen picked right
 14 of 15). The automatic done-check only fires in the plan's app. <b>Third grading bug</b>: a running stopwatch makes Android's screen
 dump fail and the old check read a stale file; the check now reads Clock's notification. Hidden-set sanity check.</td><td>Committed</td></tr>
-<tr><td class="t">12:48 to 13:20</td><td><b>Benchmark round 3</b>: 5 tasks, 3 models, 1 run. Added a <b>watchdog</b> that stops on emulator loss, stalls or
+<tr><td class="t">Benchmark round 3</td><td><b>Benchmark round 3</b>: 5 tasks, 3 models, 1 run. Added a <b>watchdog</b> that stops on emulator loss, stalls or
 harness errors.</td><td class="pass">4 of 15 passed</td></tr>
-<tr><td class="t">13:20 to 14:09</td><td>Removed the done-check that ran right after the plan opened the app (it confirmed "Settings is open", not "dark theme
+<tr><td class="t">Check fix</td><td>Removed the done-check that ran right after the plan opened the app (it confirmed "Settings is open", not "dark theme
 is on").</td><td>Committed</td></tr>
-<tr><td class="t">14:37 to 15:35</td><td><b>Benchmark round 4</b>, same 5 tasks. The emulator's Android system crashed mid-round; the <b>watchdog caught it</b>.
+<tr><td class="t">Benchmark round 4</td><td><b>Benchmark round 4</b>, same 5 tasks. The emulator's Android system crashed mid-round; the <b>watchdog caught it</b>.
 Rebooted, added an automatic accessibility-service restart before every run, and redid only the spoiled run.</td><td class="pass">3 of 15 passed</td></tr>
-<tr><td class="t">15:35 to now</td><td>Results written up (<code>knowledge/study/agent/model-benchmark.md</code>), these documents.</td><td></td></tr>
+<tr><td class="t">Write-up</td><td>Results written up (<code>knowledge/study/agent/model-benchmark.md</code>), these documents.</td><td></td></tr>
 </table>
 
 <h2>What exists now</h2>
@@ -104,7 +103,7 @@ Rebooted, added an automatic accessibility-service restart before every run, and
 <td>Read Clock's stopwatch notification instead</td></tr>
 <tr><td>Emulator quick-boot snapshot reverted storage</td><td><span class="kind env">emulator</span></td><td>App, models and phone-side run logs lost</td>
 <td>Always cold-boot; copy every run log to the PC right after the run</td></tr>
-<tr><td>Emulator crashes (05:08, and Android system crash in round 4)</td><td><span class="kind env">emulator</span></td><td>Lost or spoiled runs</td>
+<tr><td>Emulator crashes (end of round 1, and an Android system crash in round 4)</td><td><span class="kind env">emulator</span></td><td>Lost or spoiled runs</td>
 <td>Watchdog stops and alerts; runner restarts the accessibility service before every run; spoiled runs are redone</td></tr>
 </table>
 
@@ -120,11 +119,11 @@ Rebooted, added an automatic accessibility-service restart before every run, and
 <h2>What we have to do</h2>
 <h3>Next: make the agent reliable (no fine-tuning)</h3>
 <p><span class="pri">1</span><b>Make "done" honest.</b> Remove the rule that accepts the model's "done" after 2 rejections, and require two checks to
-agree. This turns false successes into honest "not finished", which matters most for users. About 30 minutes, plus a re-run.</p>
+agree. This turns false successes into honest "not finished", which matters most for users.</p>
 <p><span class="pri">2</span><b>Sub-goal plans.</b> The plan already contains the route (for example "Open Settings, go to Sound, turn off touch
 sounds"). Keep it as sub-goals, show the current one at every step, and move on when it is reached. This targets the loops
-inside the right app. About 1 to 1.5 hours, tested on the PC with non-benchmark tasks first.</p>
-<p><span class="pri">3</span><b>Close the typing loop.</b> Typing new text into the same field again and again is not caught by the loop guard today.</p>
+inside the right app. Tested on the PC with non-benchmark tasks first.</p>
+<p><span class="pri">3</span><b>Close the typing loop.</b> Typing new text into the same field again and again is not caught by the loop guard yet.</p>
 <p><span class="pri">4</span><b>Safety gap.</b> During one run the agent tapped "Turn off airplane mode" without asking. Settings changes should
 need approval; the current risky-word list does not catch that button.</p>
 
@@ -137,10 +136,10 @@ need approval; the current risky-word list does not catch that button.</p>
 <h3>Later (roadmap)</h3>
 <p><span class="pri">9</span><b>Fine-tune our own model</b> on the run logs (every step's exact prompt is already saved). Not now: we first improve
 the architecture and benchmark without fine-tuning.</p>
-<p><span class="pri">10</span><b>Housekeeping:</b> push the branch and open a pull request (nothing is pushed yet).</p>
+<p><span class="pri">10</span><b>Housekeeping:</b> open a pull request when the team is ready to merge.</p>
 
-<div class="foot">Sources: git history of <code>feat/on-device-app</code>, <code>knowledge/study/agent/benchmark-*.csv</code>,
-<code>knowledge/study/agent/model-benchmark.md</code>. All times are local (WITA) on 18 and 19 December 2026.</div>
+<div class="foot">Sources: <code>knowledge/study/agent/benchmark-*.csv</code>,
+<code>knowledge/study/agent/model-benchmark.md</code>.</div>
 """
 
 if __name__ == "__main__":

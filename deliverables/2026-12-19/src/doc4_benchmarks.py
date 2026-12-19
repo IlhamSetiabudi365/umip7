@@ -20,16 +20,16 @@ OUT_PARTS = list(OUTCOME_COLORS.items())
 SERIES = [(m, MODEL_COLORS[m]) for m in MODELS]
 
 META = {
-    1: dict(when="19 Dec, 00:00 to 05:08 (overnight)", agent="commit 1f6dcc0 (first version), 25-step limit",
+    1: dict(agent="commit 1f6dcc0 (first version), 25-step limit",
             tasks="15 tasks: 5 per level (L1 very simple, L2 simple, L3 mid)", runs="3 runs per task per model, greedy decoding",
-            note="Stopped at 125 of 135 runs: the emulator crashed at 05:08 (MiniCPM's last 10 runs never ran). Hidden set not run."),
-    2: dict(when="19 Dec, 10:58 to 11:19", agent="commit eb7ea95 + harness 086ec89, 15-step limit",
+            note="Stopped at 125 of 135 runs: the emulator crashed (MiniCPM's last 10 runs never ran). Hidden set not run."),
+    2: dict(agent="commit eb7ea95 + harness 086ec89, 15-step limit",
             tasks="3 tasks: L1-1, L2-1, L3-2 (one per level)", runs="1 run per task per model, greedy decoding",
             note="First round after the prompt-format and grading fixes."),
-    3: dict(when="19 Dec, 12:48 to 13:19", agent="commit b64b479 (plan picks the app), 15-step limit",
+    3: dict(agent="commit b64b479 (plan picks the app), 15-step limit",
             tasks="5 tasks: L1-1, L2-1, L2-4, L3-1, L3-2", runs="1 run per task per model, greedy decoding",
             note="Watchdog added during this round: no problems found."),
-    4: dict(when="19 Dec, 14:37 to 15:35", agent="commit 4705430 (no check right after the plan's open), 15-step limit",
+    4: dict(agent="commit 4705430 (no check right after the plan's open), 15-step limit",
             tasks="Same 5 tasks as round 3", runs="1 run per task per model, greedy decoding",
             note="Android system crash on the emulator spoiled one run; the watchdog caught it and that run was redone after a reboot."),
 }
@@ -48,7 +48,7 @@ def chart(title, svg_html, caption, leg=None):
 
 def meta(n):
     m = META[n]
-    return (f'<div class="meta"><b>When</b><span>{m["when"]}</span><b>Agent version</b><span>{m["agent"]}</span>'
+    return (f'<div class="meta"><b>Agent version</b><span>{m["agent"]}</span>'
             f'<b>Tasks</b><span>{m["tasks"]}</span><b>Runs</b><span>{m["runs"]}</span>'
             f'<b>Note</b><span>{m["note"]}</span></div>')
 
@@ -122,7 +122,7 @@ def build():
     g1, g2 = overall()
     tot = {n: (sum(r["pass"] == "1" for r in ROUNDS[n]), len(ROUNDS[n])) for n in ROUNDS}
     body = f"""
-<h1>UMIP7 benchmark: four rounds on 18 to 19 December 2026</h1>
+<h1>UMIP7 benchmark: four rounds</h1>
 <div class="sub">Three small models running inside the app on the Android emulator, fully offline, no fine-tuning. Every result is graded
 from Android's real state (settings, alarms, contacts, the app in front), never from the agent saying "done".</div>
 
@@ -132,11 +132,11 @@ Simple "open an app" tasks pass; multi-step tasks do not yet.</div>
 
 <h2>The four rounds at a glance</h2>
 <table>
-<tr><th>Round</th><th>When</th><th>Tasks &times; models &times; runs</th><th>Agent version</th><th class="c">Passed</th></tr>
-<tr><td><b>1</b></td><td>00:00 to 05:08</td><td>15 &times; 3 &times; 3 (stopped at 125 runs)</td><td>first version, 25 steps</td><td class="c">{tot[1][0]} / {tot[1][1]}</td></tr>
-<tr><td><b>2</b></td><td>10:58 to 11:19</td><td>3 &times; 3 &times; 1</td><td>format + grading fixes, per-model check, 15 steps</td><td class="c">{tot[2][0]} / {tot[2][1]}</td></tr>
-<tr><td><b>3</b></td><td>12:48 to 13:19</td><td>5 &times; 3 &times; 1</td><td>+ plan picks the app</td><td class="c">{tot[3][0]} / {tot[3][1]}</td></tr>
-<tr><td><b>4</b></td><td>14:37 to 15:35</td><td>5 &times; 3 &times; 1</td><td>+ no check right after the plan's open</td><td class="c">{tot[4][0]} / {tot[4][1]}</td></tr>
+<tr><th>Round</th><th>Tasks &times; models &times; runs</th><th>Agent version</th><th class="c">Passed</th></tr>
+<tr><td><b>1</b></td><td>15 &times; 3 &times; 3 (stopped at 125 runs)</td><td>first version, 25 steps</td><td class="c">{tot[1][0]} / {tot[1][1]}</td></tr>
+<tr><td><b>2</b></td><td>3 &times; 3 &times; 1</td><td>format + grading fixes, per-model check, 15 steps</td><td class="c">{tot[2][0]} / {tot[2][1]}</td></tr>
+<tr><td><b>3</b></td><td>5 &times; 3 &times; 1</td><td>+ plan picks the app</td><td class="c">{tot[3][0]} / {tot[3][1]}</td></tr>
+<tr><td><b>4</b></td><td>5 &times; 3 &times; 1</td><td>+ no check right after the plan's open</td><td class="c">{tot[4][0]} / {tot[4][1]}</td></tr>
 </table>
 
 {chart("Pass rate per model, all four rounds", g1,
@@ -155,7 +155,7 @@ Simple "open an app" tasks pass; multi-step tasks do not yet.</div>
     for n in (1, 2, 3, 4):
         rows = ROUNDS[n]
         cats, counts = outcome_counts(rows, lambda r: r["m"])
-        body += f'<div class="round"><h2>Round {n}{" (overnight)" if n == 1 else ""}</h2>{meta(n)}'
+        body += f'<div class="round"><h2>Round {n}</h2>{meta(n)}'
         if n == 1:
             body += round1_table()
             body += ('<p class="small">Tasks: L1-1 to L1-5 (open Settings, Clock, Contacts, Files; Clock Stopwatch tab), L2-1 to L2-5 '
@@ -169,7 +169,7 @@ Simple "open an app" tasks pass; multi-step tasks do not yet.</div>
 
     body += """
 <div class="round"><h2>What happened in each round</h2>
-<h3>Round 1 (overnight, 00:00 to 05:08)</h3>
+<h3>Round 1</h3>
 <ul>
 <li><b>Qwen3.5-0.8B</b> said "done" at step 1 in every level 1 run, without doing anything (45 of 45 runs "done too early").</li>
 <li><b>LFM2.5-1.2B</b> almost always used all 25 steps (44 loops). Its one pass (Stopwatch tab) also used all 25 steps: it got there by chance.</li>
@@ -177,23 +177,23 @@ Simple "open an app" tasks pass; multi-step tasks do not yet.</div>
     so these results say little about the model itself.</li>
 <li>"Open the Settings app" <b>could never pass</b>: the grading looked for <code>com.android.settings</code>, but the task is named
     <code>com.android.settings.root</code>.</li>
-<li>The emulator crashed at 05:08. Restarting it later loaded an old snapshot, which wiped the phone-side run logs.</li>
+<li>The emulator crashed near the end of the round. Restarting it later loaded an old snapshot, which wiped the phone-side run logs.</li>
 </ul>
-<h3>Round 2 (10:58 to 11:19)</h3>
+<h3>Round 2</h3>
 <ul>
 <li>Qwen passed "Open the Settings app" in 1 step (16 s), the first clean pass.</li>
 <li>All other failures were real model mistakes (checked in every log): Qwen and LFM ended on the wrong screen because the
     "is it done?" check said yes there (for example "dark theme applied" in an unrelated app); MiniCPM opened Settings but its check said no, so it left.</li>
 <li>No model found the route for dark theme or the alarm.</li>
 </ul>
-<h3>Round 3 (12:48 to 13:19)</h3>
+<h3>Round 3</h3>
 <ul>
 <li>The plan now picks the app: Qwen picked right 5 of 5, LFM 4 of 5, MiniCPM 3 of 5.</li>
 <li>4 passes: Qwen and MiniCPM on Settings (clean), LFM on Settings and Stopwatch (end state only: it was still tapping when the step limit hit).</li>
 <li>New false finish: the check right after the plan opened the app said "Settings is open, done" for dark theme and the alarm (Qwen, step 1).</li>
 <li>Watchdog ran alongside: no problems.</li>
 </ul>
-<h3>Round 4 (14:37 to 15:35)</h3>
+<h3>Round 4</h3>
 <ul>
 <li>Qwen no longer stopped at step 1; it worked 3 to 6 steps, then still said "done" too early, and its check agreed (once it was let through
     by the "accept after 2 rejections" rule).</li>
