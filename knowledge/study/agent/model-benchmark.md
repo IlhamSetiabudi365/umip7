@@ -4,7 +4,7 @@ The task set and pass checks are in `benchmark-tasks.md`, the runner is `scripts
 
 ## Round 1 results (stopped at 125 of 135 main runs)
 
-The emulator crashed at 05:08, so the last 10 MiniCPM runs (5 at level 2, 5 at level 3) and the hidden set were never run.
+The emulator crashed near the end of the round, so the last 10 MiniCPM runs (5 at level 2, 5 at level 3) and the hidden set were never run.
 
 | Model | Level 1 | Level 2 | Level 3 | App RAM (PSS) | s / step |
 |---|---|---|---|---|---|
@@ -87,7 +87,7 @@ A full re-run takes hours, so only a small sample was run. It includes 2 hidden-
 - **Emulator quick-boot can wipe results.** Starting the AVD normally loaded an 8 December quick-boot snapshot, which reverted the phone's storage, and with it the installed app, the models and all round 1 run logs on the phone. Start it with `-no-snapshot-load`, and pull the run logs off the phone after each benchmark.
 - **The agent tapped "Turn off airplane mode" without asking.** Settings changes are on the approval list in CLAUDE.md, but the risky-word policy doesn't catch that button. This is still open.
 
-## Round 2: 3 tasks × 3 models × 1 run (19 December 2026, 10:58–11:21)
+## Round 2: 3 tasks × 3 models × 1 run (19 December 2026)
 
 **Setup**
 - **Agent:** commit `eb7ea95`, with all the fixes above, a 15-step limit and the per-model done-check (MiniCPM5 thinks first, the others answer Goal / Now / Answer).
@@ -114,7 +114,7 @@ A full re-run takes hours, so only a small sample was run. It includes 2 hidden-
 - **Choosing the route for level 2 and 3** (open Settings / Clock first) is weak in all 3 models: they use scroll, the shade, or the Google app instead of open_app.
 - **Speed:** Qwen is the slowest per step on the emulator even though it's the smallest. Its prompts are never reused (hybrid model, full re-read every step).
 
-## Round 3: 5 tasks × 3 models × 1 run (19 December 2026, 12:48–13:19)
+## Round 3: 5 tasks × 3 models × 1 run (19 December 2026)
 
 **What changed since round 2**
 - **The plan now also picks the app** the task is done in (or none), and the run opens it first.

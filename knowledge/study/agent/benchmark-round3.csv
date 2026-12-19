@@ -1,16 +1,16 @@
 timestamp,model,level,task,run,pass,steps,seconds,sec_per_step,peak_pss_mb,outcome,failure_type,denied,note
-2026-12-19 12:48:45,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,1,1,8,55.4,6.9,933,done,,0,Successfully opened the Settings app.
-2026-12-19 12:49:33,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,1,0,1,7.4,7.4,918,done,done too early,0,The screen shows the task is complete: Settings is open.
-2026-12-19 12:50:49,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,1,0,5,37.1,7.4,933,done,done too early,0,Open Clock app and start the stopwatch
-2026-12-19 12:53:17,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,1,0,15,104.2,6.9,949,stopped,loop,0,Step limit reached (15).
-2026-12-19 12:54:05,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,1,0,1,8.6,8.6,917,done,done too early,0,The screen shows the task is complete: Clock is open.
-2026-12-19 12:56:05,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,1,1,15,68.3,4.6,1373,stopped,,0,Step limit reached (15).
-2026-12-19 12:56:57,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,1,0,1,12.6,12.6,1375,done,done too early,0,The screen shows the task is complete: Google is open.
-2026-12-19 12:59:11,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,1,1,15,93.7,6.2,1373,stopped,,0,Step limit reached (15).
-2026-12-19 13:01:49,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,1,0,15,113.5,7.6,1371,stopped,loop,2,Step limit reached (15).
-2026-12-19 13:03:57,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,1,0,15,86.2,5.7,914,stopped,loop,0,Step limit reached (15).
-2026-12-19 13:09:21,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,1,1,15,271.5,18.1,1215,done,,0,The screen shows the task is complete: Settings is open.
-2026-12-19 13:11:46,MiniCPM5-1B-Q4_K_M.gguf,2,L2-1,1,0,15,103.0,6.9,1208,stopped,loop,0,Step limit reached (15).
-2026-12-19 13:14:01,MiniCPM5-1B-Q4_K_M.gguf,2,L2-4,1,0,15,92.9,6.2,1171,stopped,loop,0,Step limit reached (15).
-2026-12-19 13:16:34,MiniCPM5-1B-Q4_K_M.gguf,3,L3-1,1,0,15,107.5,7.2,1128,stopped,loop,0,Step limit reached (15).
-2026-12-19 13:18:22,MiniCPM5-1B-Q4_K_M.gguf,3,L3-2,1,0,15,66.3,4.4,1079,stopped,loop,0,Step limit reached (15).
+2026-12-19,Qwen3.5-0.8B-Q4_K_M.gguf,1,L1-1,1,1,8,55.4,6.9,933,done,,0,Successfully opened the Settings app.
+2026-12-19,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-1,1,0,1,7.4,7.4,918,done,done too early,0,The screen shows the task is complete: Settings is open.
+2026-12-19,Qwen3.5-0.8B-Q4_K_M.gguf,2,L2-4,1,0,5,37.1,7.4,933,done,done too early,0,Open Clock app and start the stopwatch
+2026-12-19,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-1,1,0,15,104.2,6.9,949,stopped,loop,0,Step limit reached (15).
+2026-12-19,Qwen3.5-0.8B-Q4_K_M.gguf,3,L3-2,1,0,1,8.6,8.6,917,done,done too early,0,The screen shows the task is complete: Clock is open.
+2026-12-19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,1,L1-1,1,1,15,68.3,4.6,1373,stopped,,0,Step limit reached (15).
+2026-12-19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-1,1,0,1,12.6,12.6,1375,done,done too early,0,The screen shows the task is complete: Google is open.
+2026-12-19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,2,L2-4,1,1,15,93.7,6.2,1373,stopped,,0,Step limit reached (15).
+2026-12-19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-1,1,0,15,113.5,7.6,1371,stopped,loop,2,Step limit reached (15).
+2026-12-19,LFM2.5-1.2B-Instruct-Q4_K_M.gguf,3,L3-2,1,0,15,86.2,5.7,914,stopped,loop,0,Step limit reached (15).
+2026-12-19,MiniCPM5-1B-Q4_K_M.gguf,1,L1-1,1,1,15,271.5,18.1,1215,done,,0,The screen shows the task is complete: Settings is open.
+2026-12-19,MiniCPM5-1B-Q4_K_M.gguf,2,L2-1,1,0,15,103.0,6.9,1208,stopped,loop,0,Step limit reached (15).
+2026-12-19,MiniCPM5-1B-Q4_K_M.gguf,2,L2-4,1,0,15,92.9,6.2,1171,stopped,loop,0,Step limit reached (15).
+2026-12-19,MiniCPM5-1B-Q4_K_M.gguf,3,L3-1,1,0,15,107.5,7.2,1128,stopped,loop,0,Step limit reached (15).
+2026-12-19,MiniCPM5-1B-Q4_K_M.gguf,3,L3-2,1,0,15,66.3,4.4,1079,stopped,loop,0,Step limit reached (15).
