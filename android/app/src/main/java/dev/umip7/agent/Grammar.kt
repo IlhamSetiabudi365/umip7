@@ -69,6 +69,10 @@ object Grammar {
     /** Grammar for the yes/no check that runs when the model says the task is done. */
     const val YES_NO = "root ::= \"yes\" | \"no\""
 
+    /** The check as two short lines, then the answer. */
+    const val BRIEF_YES_NO = "root ::= \"Goal: \" w \"\\nNow: \" w \"\\nAnswer: \" (\"yes\" | \"no\")\n" +
+        "w ::= [A-Za-z0-9] [^\\n]{0,80}"
+
     /** The same yes/no check for a thinking model: free reasoning (no tags inside), then the answer. */
     const val THINK_YES_NO = "root ::= [^<]+ \"</think>\" [ \\n]* (\"yes\" | \"no\")"
 

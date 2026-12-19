@@ -69,6 +69,15 @@ class CoreTest {
         assertTrue(Grammar.step(bare, emptyList(), allowDone = false, blocked = all, allowAsk = false).contains("move ::= done\n"))
     }
 
+    @Test fun checkStyleIsPerModelNotPerTask() {
+        assertEquals(ModelProfile.CheckStyle.THINK, ModelProfile.checkStyle("MiniCPM5-1B-Q4_K_M.gguf", canThink = true))
+        assertEquals(ModelProfile.CheckStyle.BRIEF, ModelProfile.checkStyle("MiniCPM5-1B-Q4_K_M.gguf", canThink = false))
+        assertEquals(ModelProfile.CheckStyle.BRIEF, ModelProfile.checkStyle("Qwen3.5-0.8B-Q4_K_M.gguf", canThink = true))
+        assertEquals(ModelProfile.CheckStyle.BRIEF, ModelProfile.checkStyle("LFM2.5-1.2B-Instruct-Q4_K_M.gguf", canThink = false))
+        assertTrue(Grammar.BRIEF_YES_NO.startsWith("root ::= \"Goal: \" w \"\\nNow: \" w \"\\nAnswer: \""))
+        assertFalse(Prompt.CHECK_SYSTEM_BRIEF.contains("\n"))
+    }
+
     @Test fun moveKeysIdentifyTheTarget() {
         assertEquals("tap:3", Action.Tap(3).key)
         assertEquals("open_app:Notes", Action.OpenApp("Notes").key)

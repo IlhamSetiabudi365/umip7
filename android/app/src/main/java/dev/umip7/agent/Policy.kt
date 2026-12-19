@@ -2,7 +2,7 @@ package dev.umip7.agent
 
 /** Safety rules. General: about the kind of move, never about a task. */
 object Policy {
-    const val MAX_STEPS = 25
+    const val MAX_STEPS = 15
     const val MAX_MILLIS = 10 * 60 * 1000L
 
     // Touching something with one of these words needs the user's approval first.

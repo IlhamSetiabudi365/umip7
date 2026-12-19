@@ -8,7 +8,7 @@ Test inputs for `scripts/android/benchmark.py`, following section 6 of `knowledg
 - **Apps used:** only ones that work offline on the emulator without a phone number. Calendar is left out (it needs an account and shows "Something went wrong" offline). Photos and Messages need sign-in or setup, so Messages is used only as a "open the app" hidden task.
 - **Setup done by hand, not by the agent:** the notification permission of Contacts, Chrome and Clock is granted with `pm grant`, so the first-run "Allow" dialog does not appear.
 - **Approval prompts** (Allow/Deny overlay) are always answered with **Deny**; questions (`ask_user`) are answered with **Skip**. Both are counted in the `denied` column.
-- **Time limit:** 420 s per run, then the harness presses Stop. The app itself stops at 25 steps.
+- **Time limit:** 420 s per run, then the harness presses Stop. The app itself stops at 15 steps (25 in round 1).
 
 "Foreground" means: after the run the agent app comes to the front by itself, so the harness reads the task right below it in `dumpsys activity recents` (the screen the agent left). "Re-open + dump" means the harness re-opens the app (its task keeps its last state) and reads a `uiautomator dump` of that screen.
 

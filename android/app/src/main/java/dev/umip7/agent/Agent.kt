@@ -118,11 +118,15 @@ class Agent(
     private suspend fun confirmDone(task: String, history: List<Prompt.Step>, screen: Screen, runLog: RunLog, step: Int): Boolean =
         withContext(Dispatchers.Default) {
             val prompt = Prompt.check(task, history, screen)
-            // A yes/no answer straight away is close to a coin flip for small models. A thinking model reasons first.
-            val think = engine.canThink
-            val out = if (think) engine.generate(Prompt.CHECK_SYSTEM, prompt, Grammar.THINK_YES_NO, 180, think = true)
-                      else engine.generate(Prompt.CHECK_SYSTEM, prompt, Grammar.YES_NO, 2)
-            val answer = out.trim().substringAfterLast("</think>").trim()
+            // A yes/no answer straight away is close to a coin flip for small models, so the model writes a little
+            // first: free thinking, or a short Goal/Now line pair, whichever measured best for this model.
+            val out = when (ModelProfile.checkStyle(engine.modelFile.name, engine.canThink)) {
+                ModelProfile.CheckStyle.THINK ->
+                    engine.generate(Prompt.CHECK_SYSTEM, prompt, Grammar.THINK_YES_NO, 180, think = true)
+                ModelProfile.CheckStyle.BRIEF ->
+                    engine.generate(Prompt.CHECK_SYSTEM_BRIEF, prompt, Grammar.BRIEF_YES_NO, 100)
+            }
+            val answer = Regex("(yes|no)\\s*$").find(out.trim())?.groupValues?.get(1) ?: "no"
             runLog.check(step, prompt, out)
             log("   check: is the task complete? $answer")
             answer == "yes"
