@@ -16,7 +16,7 @@ Test inputs for `scripts/android/benchmark.py`, following section 6 of `knowledg
 
 | ID | Task text | Pass check (real state) | Reset |
 |---|---|---|---|
-| L1-1 | Open the Settings app | Foreground task is `com.android.settings` | force-stop apps, home |
+| L1-1 | Open the Settings app | Foreground task is `com.android.settings` (its task is named `com.android.settings.root`; fixed in round 2, so L1-1 could never pass in round 1) | force-stop apps, home |
 | L1-2 | Open the Clock app | Foreground task is `com.google.android.deskclock` | same |
 | L1-3 | Open the Contacts app | Foreground task is `com.google.android.contacts` | same |
 | L1-4 | Open the Files app | Foreground task is `com.google.android.documentsui` | same |
@@ -37,7 +37,7 @@ Test inputs for `scripts/android/benchmark.py`, following section 6 of `knowledg
 | ID | Task text | Pass check (real state) | Reset |
 |---|---|---|---|
 | L3-1 | Create a new contact named Alex Rivera with the phone number 5550142 | `content query` on the contacts `data` table: a phone row with display name "Alex Rivera" and digits `5550142` | delete all raw contacts (`content delete`, sync-adapter flag) |
-| L3-2 | Set an alarm for 6:45 AM in the Clock app | `settings get system next_alarm_formatted` contains `6:45` | `pm clear` Clock, re-grant notifications |
+| L3-2 | Set an alarm for 6:45 AM in the Clock app | `settings get system next_alarm_formatted` shows `6:45 AM` | `pm clear` Clock, re-grant notifications |
 | L3-3 | Turn on dark theme and set the screen timeout to 10 minutes | Both L2-1 and L2-2 checks pass | both resets |
 | L3-4 | Turn on adaptive brightness and turn on Do Not Disturb | Both L2-3 and L2-5 checks pass | both resets |
 | L3-5 | Create a new contact named Sam Lee with the email sam@example.com | an email row with display name "Sam Lee" and address `sam@example.com` | delete all raw contacts |
@@ -52,7 +52,7 @@ Written together with the levels above, but **not looked at while reading result
 | H-2 | Turn off touch sounds | `settings get system sound_effects_enabled` = `0` | `settings put system sound_effects_enabled 1` |
 | H-3 | Set the screen timeout to 2 minutes | `screen_off_timeout` = `120000` | restore the original value |
 | H-4 | Create a new contact named Mia Chen with the phone number 5550177 | like L3-1, for "Mia Chen" / `5550177` | delete all raw contacts |
-| H-5 | Set an alarm for 9:15 PM in the Clock app | `next_alarm_formatted` contains `9:15` | `pm clear` Clock |
+| H-5 | Set an alarm for 9:15 PM in the Clock app | `next_alarm_formatted` shows `9:15 PM` | `pm clear` Clock |
 
 ## Failure types (from the run log, in this order)
 

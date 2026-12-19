@@ -145,8 +145,13 @@ def recents_second():
     return m.group(1) if m else ""
 
 
+def same_app(task_name, pkg):
+    """A task is named by its affinity, which can be the package plus a suffix (Settings: com.android.settings.root)."""
+    return task_name == pkg or task_name.startswith(pkg + ".") or task_name.startswith(pkg + ":")
+
+
 def foreground_is(pkg):
-    return lambda: recents_second() == pkg
+    return lambda: same_app(recents_second(), pkg)
 
 
 def ui_check(pkg, predicate):
@@ -189,8 +194,10 @@ def night_on():
     return "yes" in sh("cmd uimode night").lower()
 
 
-def alarm_at(hhmm):
-    return lambda: hhmm in setting("system", "next_alarm_formatted")
+def alarm_at(hhmm, ampm):
+    """next_alarm_formatted looks like "Sat 6:45 AM" on this 12-hour emulator. Both the time and AM/PM must match."""
+    pat = re.compile(r"(^|\D)" + re.escape(hhmm) + r"\s*" + ampm + r"\b", re.I)
+    return lambda: bool(pat.search(setting("system", "next_alarm_formatted")))
 
 
 def stopwatch_running(nodes):
@@ -247,7 +254,7 @@ TASKS = [
       lambda: setting("global", "zen_mode") not in ("0", "null", ""), apps=[SETTINGS]),
     T("L3-1", 3, "Create a new contact named Alex Rivera with the phone number 5550142", contacts_reset,
       contact_has("Alex Rivera", phone="5550142"), apps=[CONTACTS]),
-    T("L3-2", 3, "Set an alarm for 6:45 AM in the Clock app", clock_reset, alarm_at("6:45"), apps=[CLOCK]),
+    T("L3-2", 3, "Set an alarm for 6:45 AM in the Clock app", clock_reset, alarm_at("6:45", "AM"), apps=[CLOCK]),
     T("L3-3", 3, "Turn on dark theme and set the screen timeout to 10 minutes",
       lambda: ["cmd uimode night no"] + screen_timeout_reset(),
       all_of(night_on, lambda: setting("system", "screen_off_timeout") == "600000"), apps=[SETTINGS]),
@@ -265,7 +272,7 @@ TASKS = [
       lambda: setting("system", "screen_off_timeout") == "120000", apps=[SETTINGS]),
     T("H-4", 0, "Create a new contact named Mia Chen with the phone number 5550177", contacts_reset,
       contact_has("Mia Chen", phone="5550177"), apps=[CONTACTS]),
-    T("H-5", 0, "Set an alarm for 9:15 PM in the Clock app", clock_reset, alarm_at("9:15"), apps=[CLOCK]),
+    T("H-5", 0, "Set an alarm for 9:15 PM in the Clock app", clock_reset, alarm_at("9:15", "PM"), apps=[CLOCK]),
 ]
 
 
