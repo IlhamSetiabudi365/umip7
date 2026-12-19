@@ -62,8 +62,8 @@ class Agent(
             history += Prompt.Step("${action.describe(seen)} (from the plan)", r)
             log("Step 1: ${action.describe(seen)} (from the plan)  → $r")
             firstStep = 2
-            if (screen.app != seen.app && confirmDone(task, history, screen, runLog, 1))
-                return Outcome(true, "The screen shows the task is complete: ${screen.appLabel} is open.", 1)
+            // No done-check here: right after this move, small models' checks confirm that the app is open, not that
+            // the task is done (benchmark round 3). The model decides "done" itself, and that still goes through the check.
         }
         for (step in firstStep..Policy.MAX_STEPS) {
             currentCoroutineContext().ensureActive()
